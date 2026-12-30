@@ -41,9 +41,10 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
         .where(like(sqliteSchema.quranWords.searchText, `%${searchText}%`))
         .orderBy(asc(sqliteSchema.quranAyahs.globalIndex), asc(sqliteSchema.quranWords.wordIndex))
         .limit(limit * 5).all();
+      type Match = (typeof matches)[number];
       const results = new Map<string, {
-        ayah: typeof matches[number]["ayah"];
-        surah: typeof matches[number]["surah"];
+        ayah: Match["ayah"];
+        surah: Match["surah"];
         matchedWords: string[];
       }>();
       for (const match of matches) {
