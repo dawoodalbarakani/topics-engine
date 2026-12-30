@@ -84,6 +84,66 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
           .limit(100).all(),
       }));
     },
+
+    analyzeSequence(tokens: string[], limit: number) {
+      const target = tokens.filter(Boolean);
+      if (!target.length) return { totalOccurrences: 0, surahDistribution: [], occurrences: [] };
+      const allWords = db.select().from(sqliteSchema.quranWords)
+        .orderBy(
+          asc(sqliteSchema.quranWords.surahNumber),
+          asc(sqliteSchema.quranWords.ayahNumber),
+          asc(sqliteSchema.quranWords.wordIndex),
+        ).all();
+      const distribution = new Map<number, number>();
+      const occurrences: Array<{
+        surahNumber: number; surahName: string; ayahNumber: number;
+        globalIndex: number; startWordIndex: number; matchedWords: string[]; ayahText: string;
+      }> = [];
+      let totalOccurrences = 0;
+      for (let index = 0; index <= allWords.length - target.length; index += 1) {
+        const first = allWords[index];
+        if (first.searchText !== target[0]) continue;
+        let matches = true;
+        for (let offset = 1; offset < target.length; offset += 1) {
+          const next = allWords[index + offset];
+          if (!next || next.surahNumber !== first.surahNumber ||
+              next.ayahNumber !== first.ayahNumber ||
+              next.wordIndex !== first.wordIndex + offset ||
+              next.searchText !== target[offset]) {
+            matches = false;
+            break;
+          }
+        }
+        if (!matches) continue;
+        totalOccurrences += 1;
+        distribution.set(first.surahNumber, (distribution.get(first.surahNumber) ?? 0) + 1);
+        if (occurrences.length >= limit) continue;
+        const ayah = db.select().from(sqliteSchema.quranAyahs)
+          .where(and(
+            eq(sqliteSchema.quranAyahs.surahNumber, first.surahNumber),
+            eq(sqliteSchema.quranAyahs.ayahNumber, first.ayahNumber),
+          )).get();
+        const surah = db.select().from(sqliteSchema.quranSurahs)
+          .where(eq(sqliteSchema.quranSurahs.surahNumber, first.surahNumber)).get();
+        if (!ayah || !surah) continue;
+        occurrences.push({
+          surahNumber: first.surahNumber,
+          surahName: surah.nameArabic,
+          ayahNumber: first.ayahNumber,
+          globalIndex: ayah.globalIndex,
+          startWordIndex: first.wordIndex,
+          matchedWords: allWords.slice(index, index + target.length).map((word) => word.textUthmani),
+          ayahText: ayah.textUthmani,
+        });
+      }
+      return {
+        totalOccurrences,
+        surahDistribution: [...distribution.entries()]
+          .sort((a, b) => a[0] - b[0])
+          .map(([surahNumber, occurrences]) => ({ surahNumber, occurrences })),
+        occurrences,
+      };
+    },
     listAyahsForTopic(topicId: string) {
       return db.select({
         link: sqliteSchema.topicAyahs,
