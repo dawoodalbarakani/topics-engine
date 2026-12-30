@@ -76,12 +76,11 @@ describe("Ontology application service", () => {
       id: "is-a", ontologyId: "graph", code: "is_a", label: "أعمّ من", transitive: true,
     });
     service.createRelationType({
-      id: "has-part", ontologyId: "graph", code: "has_part", label: "يحتوي على",
-      inverseRelationTypeId: "part-of",
+      id: "part-of", ontologyId: "graph", code: "part_of", label: "جزء من",
     });
     service.createRelationType({
-      id: "part-of", ontologyId: "graph", code: "part_of", label: "جزء من",
-      inverseRelationTypeId: "has-part",
+      id: "has-part", ontologyId: "graph", code: "has_part", label: "يحتوي على",
+      inverseRelationTypeId: "part-of",
     });
     service.createRelationType({
       id: "related", ontologyId: "graph", code: "related_to", label: "مرتبط بـ", symmetric: true,
