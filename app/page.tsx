@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getOntologyService } from "@/src/db/runtime";
+import { getDatabaseHealth } from "@/src/db/health";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ const modules = [
 
 export default function Home() {
   const ontologyCount = getOntologyService().list().length;
+  const databaseHealth = getDatabaseHealth();
   return (
     <main className="dashboard-page">
       <section className="welcome-panel">
@@ -41,8 +43,8 @@ export default function Home() {
         </article>
         <article className="stat-card">
           <div className="stat-top"><span>قاعدة البيانات</span><span className="stat-icon">▤</span></div>
-          <strong className="stat-status">SQLite</strong>
-          <small>محرك تخزين محلي موحد</small>
+          <strong className="stat-status" style={{ color: databaseHealth.status === "ready" ? "#31b981" : "#e87979" }}>{databaseHealth.status === "ready" ? "متصل" : "غير جاهز"}</strong>
+          <small>{databaseHealth.migrations.applied}/{databaseHealth.migrations.total} ترحيل · SQLite</small>
         </article>
       </section>
 
