@@ -167,3 +167,7 @@ h1 { margin: 18px 0; font-size: clamp(36px, 6vw, 62px); line-height: 1.2; letter
   .page-topbar nav { flex-wrap: wrap; }
   .panel-heading { align-items: flex-start; flex-direction: column; }
 }
+
+.home-nav { display: flex; gap: 16px; color: var(--muted); font-size: 12px; }
+.home-nav a:hover { color: var(--accent); }
+@media (max-width: 600px) { .topbar { flex-wrap: wrap; height: auto; padding: 16px 0; gap: 12px; } .home-nav { order: 3; width: 100%; } }
