@@ -110,3 +110,15 @@ The analytics are derived from the imported SQLite records without adding annota
 - Surah profiles: actual first and last ayah text, first and last indexed word, stored revelation type/order, and imported ayah/word counts.
 
 The representative token is only an example of a group, not a canonical lemma. Grouping by `pattern_text` removes diacritics and tatweel while preserving the orthographic distinctions documented above. These reports do not infer roots, lemmas, morphology, syntax, thematic meaning, or tafsir. The stored revelation order is surfaced as source metadata and should not be treated as a claim about chronology beyond that metadata's provenance.
+
+## Cross-surah lexical similarity
+
+The analytics service also ranks surah pairs by overlap between their distinct `pattern_text` keys. For each pair:
+
+- A form is counted once per surah, regardless of how often it occurs there.
+- `sharedForms` is the intersection size.
+- `unionForms` is the union size.
+- `jaccardSimilarity` is `sharedForms / unionForms`.
+- Only pairs sharing at least two distinct forms are returned; the dashboard shows the top 30 pairs.
+
+The result includes the shared normalized keys so the score is inspectable. These keys are orthographic matching keys, not lemmas or roots. This baseline is intentionally descriptive: common function words can influence overlap, and no semantic, thematic, or causal relationship is inferred. A future weighted comparison should be separately specified and evaluated rather than silently changing this metric.
