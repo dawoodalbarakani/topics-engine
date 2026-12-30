@@ -42,7 +42,7 @@ Every ayah has a canonical global order. Every word token has a stable source ID
 - word and phrase frequencies;
 - adjacent word pairs and repeated n-grams;
 - lexical recurrence across surahs and ayahs;
-- co-occurrence and distribution;
+- surah-level distribution of word and phrase occurrences;
 - opening and ending patterns;
 - topic-to-ayah coverage and sequence;
 - comparisons using surah order and revelation metadata.
