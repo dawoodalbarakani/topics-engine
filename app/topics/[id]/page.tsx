@@ -6,8 +6,10 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function TopicPage({ params }: Props) {
   const { id } = await params;
-  let topic;
-  try { topic = getTopicService().get(id); } catch { notFound(); }
+  const topic = (() => {
+    try { return getTopicService().get(id); }
+    catch { notFound(); }
+  })();
   const ayahs = getQuranService().listAyahsForTopic(id);
   const title = topic.names.find((name) => name.preferred)?.value ?? topic.names[0]?.value ?? topic.id;
 
