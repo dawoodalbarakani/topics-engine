@@ -7,9 +7,6 @@ const runtime = globalThis as typeof globalThis & {
 };
 
 export function getTopicService() {
-  if (process.env.DATABASE_PROVIDER === "postgres") {
-    throw new Error("PostgreSQL repository adapter is not yet available; use SQLite until that adapter is installed.");
-  }
   if (!runtime.topicsService) {
     const database = createSqliteDatabase();
     runtime.topicsService = createTopicService(createSqliteTopicRepository(database));

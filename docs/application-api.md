@@ -44,9 +44,9 @@ Mutations fail closed with HTTP 503 when the token is not configured and HTTP 40
 
 List responses include `items` and `pagination` metadata.
 
-## Storage provider status
+## Persistence
 
-SQLite is the currently wired runtime repository. PostgreSQL schema and connection setup remain in the repository, but the PostgreSQL repository adapter is not implemented yet. The runtime deliberately refuses to start the API with `DATABASE_PROVIDER=postgres` rather than silently routing production writes to SQLite or exposing an incomplete adapter.
+SQLite is the sole supported database engine for all environments. Configure the database file path with `SQLITE_DATABASE_PATH`. No database provider selector or alternative database adapter exists.
 
 ## Verification
 

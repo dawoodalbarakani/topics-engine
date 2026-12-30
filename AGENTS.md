@@ -6,7 +6,8 @@
 - TypeScript is the only application programming language.
 - Do not introduce Go, NestJS, ASP.NET, a separate API server, or a second frontend.
 - Keep server-side domain logic inside the Next.js application.
-- Use SQLite for local development and PostgreSQL for production through Drizzle ORM.
+- **Use SQLite exclusively** for development, tests, and production through Drizzle ORM.
+- Never add PostgreSQL, MySQL, or another database engine, adapter, schema, dependency, migration configuration, or runtime provider.
 - Use shadcn/ui and Tailwind CSS for the interface; support Arabic RTL and responsive layouts.
 
 ## Ponytail

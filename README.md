@@ -1,19 +1,20 @@
 # Topics Engine
 
-A standalone, general-purpose Topics Engine for managing topic identity, multilingual labels, aliases, taxonomies, ontologies, typed relations, metadata, search, and data exchange.
+A standalone, general-purpose Topics Engine for managing topic identity, multilingual labels, aliases, taxonomies, ontologies, typed relations, metadata, search, validation, and data exchange.
 
 ## Stack
 
 - Next.js App Router + TypeScript (single full-stack application)
-- Drizzle ORM
-- SQLite for local development; PostgreSQL for production
+- Drizzle ORM with **SQLite only**
 - Zod validation
 - Vitest and Playwright
 - Arabic RTL, responsive UI, dark-first design
 
+SQLite is the sole supported database in development, testing, and production. PostgreSQL and other database engines are intentionally out of scope.
+
 ## Core domain
 
-The first domain increment introduces the Topic aggregate, multilingual names, typed aliases, and a guarded lifecycle. See [Domain Model](docs/domain-model.md) and [Architecture](docs/architecture.md).
+The core domain provides stable topic identity, multilingual names, typed aliases, and a guarded lifecycle. See [Domain Model](docs/domain-model.md), [Architecture](docs/architecture.md), and [Application API](docs/application-api.md).
 
 ## Development
 
@@ -21,6 +22,15 @@ The first domain increment introduces the Topic aggregate, multilingual names, t
 pnpm install
 pnpm dev
 ```
+
+## Database
+
+```bash
+pnpm db:generate
+pnpm db:migrate
+```
+
+The default database path is `./data/topics.db`. Override it with `SQLITE_DATABASE_PATH`.
 
 ## Verification
 
