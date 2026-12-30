@@ -18,6 +18,7 @@ export interface OntologyRepository {
   findRelationType(id: string): OntologyRelationType | null;
   listRelationTypes(ontologyId: string): OntologyRelationType[];
   createRelation(value: OntologyRelation): void;
+  listRelations(ontologyId: string): OntologyRelation[];
   listRelationsForConcept(ontologyId: string, conceptId: string): OntologyRelation[];
 }
 
@@ -60,6 +61,10 @@ export function createSqliteOntologyRepository(db: SqliteDatabase): OntologyRepo
     },
     createRelation(value) {
       db.insert(sqliteSchema.ontologyRelations).values(value).run();
+    },
+    listRelations(ontologyId) {
+      return db.select().from(sqliteSchema.ontologyRelations)
+        .where(eq(sqliteSchema.ontologyRelations.ontologyId, ontologyId)).all();
     },
     listRelationsForConcept(ontologyId, conceptId) {
       return db.select().from(sqliteSchema.ontologyRelations)
