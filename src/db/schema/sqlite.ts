@@ -108,4 +108,104 @@ export const taxonomyNodeTopics = sqliteTable(
   ],
 );
 
-export const sqliteSchema = { topics, topicNames, topicAliases, taxonomies, taxonomyNodes, taxonomyNodeTopics };
+export const ontologies = sqliteTable(
+  "ontologies",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    description: text("description"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [index("ontologies_name_idx").on(table.name)],
+);
+
+export const ontologyConcepts = sqliteTable(
+  "ontology_concepts",
+  {
+    id: text("id").primaryKey(),
+    ontologyId: text("ontology_id").notNull().references(() => ontologies.id, { onDelete: "cascade" }),
+    topicId: text("topic_id").references(() => topics.id, { onDelete: "restrict" }),
+    preferredLabel: text("preferred_label").notNull(),
+    definition: text("definition"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("ontology_concepts_identity_unique").on(table.ontologyId, table.id),
+    uniqueIndex("ontology_concepts_topic_unique").on(table.ontologyId, table.topicId),
+    index("ontology_concepts_label_idx").on(table.ontologyId, table.preferredLabel),
+    index("ontology_concepts_topic_idx").on(table.topicId),
+  ],
+);
+
+export const ontologyRelationTypes = sqliteTable(
+  "ontology_relation_types",
+  {
+    id: text("id").primaryKey(),
+    ontologyId: text("ontology_id").notNull().references(() => ontologies.id, { onDelete: "cascade" }),
+    code: text("code").notNull(),
+    label: text("label").notNull(),
+    description: text("description"),
+    symmetric: integer("symmetric", { mode: "boolean" }).notNull().default(false),
+    transitive: integer("transitive", { mode: "boolean" }).notNull().default(false),
+    allowSelfRelation: integer("allow_self_relation", { mode: "boolean" }).notNull().default(false),
+    inverseRelationTypeId: text("inverse_relation_type_id"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("ontology_relation_types_identity_unique").on(table.ontologyId, table.id),
+    uniqueIndex("ontology_relation_types_code_unique").on(table.ontologyId, table.code),
+    foreignKey({
+      columns: [table.ontologyId, table.inverseRelationTypeId],
+      foreignColumns: [table.ontologyId, table.id],
+      name: "ontology_relation_types_inverse_same_ontology_fk",
+    }),
+    check("ontology_relation_types_symmetric_no_inverse", sql`${table.symmetric} = 0 OR ${table.inverseRelationTypeId} IS NULL`),
+    check("ontology_relation_types_not_self_inverse", sql`${table.inverseRelationTypeId} IS NULL OR ${table.inverseRelationTypeId} <> ${table.id}`),
+  ],
+);
+
+export const ontologyRelations = sqliteTable(
+  "ontology_relations",
+  {
+    id: text("id").primaryKey(),
+    ontologyId: text("ontology_id").notNull(),
+    relationTypeId: text("relation_type_id").notNull(),
+    subjectConceptId: text("subject_concept_id").notNull(),
+    objectConceptId: text("object_concept_id").notNull(),
+    confidence: text("confidence"),
+    provenance: text("provenance"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.ontologyId, table.relationTypeId],
+      foreignColumns: [ontologyRelationTypes.ontologyId, ontologyRelationTypes.id],
+      name: "ontology_relations_type_same_ontology_fk",
+    }),
+    foreignKey({
+      columns: [table.ontologyId, table.subjectConceptId],
+      foreignColumns: [ontologyConcepts.ontologyId, ontologyConcepts.id],
+      name: "ontology_relations_subject_same_ontology_fk",
+    }),
+    foreignKey({
+      columns: [table.ontologyId, table.objectConceptId],
+      foreignColumns: [ontologyConcepts.ontologyId, ontologyConcepts.id],
+      name: "ontology_relations_object_same_ontology_fk",
+    }),
+    check("ontology_relations_no_self", sql`${table.subjectConceptId} <> ${table.objectConceptId}`),
+    uniqueIndex("ontology_relations_triple_unique").on(
+      table.ontologyId, table.relationTypeId, table.subjectConceptId, table.objectConceptId,
+    ),
+    index("ontology_relations_subject_idx").on(table.ontologyId, table.subjectConceptId),
+    index("ontology_relations_object_idx").on(table.ontologyId, table.objectConceptId),
+    index("ontology_relations_type_idx").on(table.ontologyId, table.relationTypeId),
+  ],
+);
+
+export const sqliteSchema = {
+  topics, topicNames, topicAliases, taxonomies, taxonomyNodes, taxonomyNodeTopics,
+  ontologies, ontologyConcepts, ontologyRelationTypes, ontologyRelations,
+};
