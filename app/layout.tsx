@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AdminShell } from "./admin-shell";
 
 export const metadata: Metadata = {
-  title: "Topics Engine",
-  description: "A standalone engine for topics, taxonomies, ontologies, and knowledge relations.",
+  title: {
+    default: "Topics Engine",
+    template: "%s | Topics Engine",
+  },
+  description: "محرك مستقل لإدارة الموضوعات والتصنيفات والأنطولوجيا والمعرفة.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ar" dir="rtl">
-      <body>{children}</body>
+      <body><AdminShell>{children}</AdminShell></body>
     </html>
   );
 }
