@@ -251,6 +251,7 @@ export const quranWords = sqliteTable(
     wordIndex: integer("word_index").notNull(),
     textUthmani: text("text_uthmani").notNull(),
     searchText: text("search_text").notNull(),
+    patternText: text("pattern_text").notNull().default(""),
     sourceWordId: integer("source_word_id").notNull(),
     sourceLocation: text("source_location").notNull(),
     sourceId: text("source_id").notNull().references(() => quranSources.id, { onDelete: "restrict" }),
