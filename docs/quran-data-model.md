@@ -121,4 +121,4 @@ The analytics service also ranks surah pairs by overlap between their distinct `
 - `jaccardSimilarity` is `sharedForms / unionForms`.
 - Only pairs sharing at least two distinct forms are returned; the dashboard shows the top 30 pairs.
 
-The result includes the shared normalized keys so the score is inspectable. These keys are orthographic matching keys, not lemmas or roots. This baseline is intentionally descriptive: common function words can influence overlap, and no semantic, thematic, or causal relationship is inferred. A future weighted comparison should be separately specified and evaluated rather than silently changing this metric.
+The result includes up to 12 alphabetically selected shared normalized keys per pair so the score is inspectable without returning an unbounded evidence payload. These keys are orthographic matching keys, not lemmas or roots. This baseline is intentionally descriptive: common function words can influence overlap, and no semantic, thematic, or causal relationship is inferred. A future weighted comparison should be separately specified and evaluated rather than silently changing this metric.
