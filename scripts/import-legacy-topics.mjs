@@ -123,9 +123,9 @@ try {
     return { sourceRows: rows.length, topicsInserted: topicsImported, namesInserted: namesImported, sourceRowsPreserved };
   });
 
-  process.stdout.write(`Legacy topics imported: ${JSON.stringify(importRows())}\\n`);
+  process.stdout.write(`Legacy topics imported: ${JSON.stringify(importRows())}\n`);
 } catch (error) {
-  process.stderr.write(`Legacy topic import failed: ${error instanceof Error ? error.message : String(error)}\\n`);
+  process.stderr.write(`Legacy topic import failed: ${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
 } finally {
   source.close();
