@@ -5,7 +5,12 @@ type Props = { searchParams: Promise<{ phrase?: string }> };
 
 export default async function QuranPatternsPage({ searchParams }: Props) {
   const { phrase = "" } = await searchParams;
-  const analysis = phrase.trim() ? getQuranService().analyzeSequence(phrase, 100) : null;
+  let analysis = null;
+  let invalidPhrase = false;
+  if (phrase.trim()) {
+    try { analysis = getQuranService().analyzeSequence(phrase, 100); }
+    catch { invalidPhrase = true; }
+  }
   const patterns = getQuranService().patterns(3, 100);
   return (
     <main dir="rtl" className="mx-auto min-h-screen w-full max-w-5xl px-4 py-10 text-right">
@@ -30,6 +35,7 @@ export default async function QuranPatternsPage({ searchParams }: Props) {
             تحليل النسق
           </button>
         </form>
+        {invalidPhrase && <p className="mt-4 text-sm text-red-600">أدخل تركيباً من كلمتين إلى ست كلمات.</p>}
         {analysis && (
           <div className="mt-5">
             <p className="text-sm text-muted-foreground">
