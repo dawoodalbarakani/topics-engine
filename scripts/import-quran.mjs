@@ -156,7 +156,7 @@ export async function importQuran({
     let sourceWordId = 0;
     for (const verse of parsed.verses) {
       insertAyah.run({ ...verse, sourceId: SOURCE_ID });
-      const words = verse.textUthmani.match(/\\S+/gu) ?? [];
+      const words = verse.textUthmani.match(/\S+/gu ?? [];
       words.forEach((word, index) => {
         insertWord.run({
           surahNumber: verse.surahNumber, ayahNumber: verse.ayahNumber,
