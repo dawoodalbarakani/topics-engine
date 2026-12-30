@@ -52,7 +52,7 @@ function xmlAttribute(source, name) {
   return match?.[1] ?? "";
 }
 
-export function parseSurahMetadata(xml) {
+export function parseSurahMetadata(xml, expectedSurahs = 114) {
   const rows = [...xml.matchAll(/<sura\s+([^>]+)\/>/gu)].map((match) => {
     const attrs = match[1];
     const value = {
@@ -72,13 +72,13 @@ export function parseSurahMetadata(xml) {
     }
     return value;
   });
-  if (rows.length !== 114) throw new Error(`Expected 114 surahs, received ${rows.length}`);
+  if (rows.length !== expectedSurahs) throw new Error(`Expected ${expectedSurahs} surahs, received ${rows.length}`);
   return rows;
 }
 
-export function validateQuranDataset(verses, surahs) {
-  if (verses.length !== 6236 || surahs.length !== 114) {
-    throw new Error("Quran dataset must contain 114 surahs and 6,236 numbered ayahs");
+export function validateQuranDataset(verses, surahs, { expectedAyahs = 6236, expectedSurahs = 114 } = {}) {
+  if (verses.length !== expectedAyahs || surahs.length !== expectedSurahs) {
+    throw new Error(`Quran dataset must contain ${expectedSurahs} surahs and ${expectedAyahs} numbered ayahs`);
   }
   const counts = new Map();
   verses.forEach((verse, index) => {
