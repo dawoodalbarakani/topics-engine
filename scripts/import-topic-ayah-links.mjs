@@ -51,7 +51,7 @@ try {
       }
       for (const rawReference of topic.ayahs.split(",")) {
         const reference = rawReference.trim();
-        const match = /^(\\d{1,3}):(\\d{1,3})$/u.exec(reference);
+        const match = /^(\d{1,3}):(\d{1,3})$/u.exec(reference);
         if (!match) { invalidReferences += 1; continue; }
         const surah = Number(match[1]);
         const ayah = Number(match[2]);
