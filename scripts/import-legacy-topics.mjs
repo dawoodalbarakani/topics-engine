@@ -73,6 +73,7 @@ try {
     (id, status, description, created_at, updated_at, archived_at)
     VALUES (?, 'active', ?, ?, ?, NULL)
   `);
+  const nameExists = target.prepare("SELECT 1 AS found FROM topic_names WHERE topic_id = ? AND language = ? AND value = ?");
   const insertName = target.prepare(`INSERT OR IGNORE INTO topic_names
     (id, topic_id, language, value, preferred, created_at)
     VALUES (?, ?, ?, ?, ?, ?)
@@ -104,6 +105,7 @@ try {
 
       const names = extractNames(row, columns, topicId);
       names.forEach((name, index) => {
+        if (nameExists.get(topicId, name.language, name.value)) return;
         const result = insertName.run(
           randomUUID(), topicId, name.language, name.value, index === 0 ? 1 : 0, now,
         );
