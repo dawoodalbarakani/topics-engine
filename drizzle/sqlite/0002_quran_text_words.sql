@@ -37,6 +37,9 @@ CREATE TABLE quran_words (
   word_index INTEGER NOT NULL CHECK(word_index > 0),
   text_uthmani TEXT NOT NULL,
   search_text TEXT NOT NULL,
+  source_word_id INTEGER NOT NULL,
+  source_location TEXT NOT NULL,
+  source_id TEXT NOT NULL REFERENCES quran_sources(id) ON DELETE RESTRICT,
   FOREIGN KEY(surah_number, ayah_number)
     REFERENCES quran_ayahs(surah_number, ayah_number) ON DELETE CASCADE,
   UNIQUE(surah_number, ayah_number, word_index)
@@ -44,6 +47,7 @@ CREATE TABLE quran_words (
 
 CREATE INDEX quran_words_verse_idx ON quran_words(surah_number, ayah_number, word_index);
 CREATE INDEX quran_words_search_idx ON quran_words(search_text);
+CREATE UNIQUE INDEX quran_words_source_id_unique ON quran_words(source_id, source_word_id);
 
 CREATE TABLE topic_ayahs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
