@@ -1,4 +1,4 @@
-import { and, asc, eq, like } from "drizzle-orm";
+import { and, asc, desc, eq, like } from "drizzle-orm";
 import type { createSqliteDatabase } from "./client";
 import { sqliteSchema } from "./schema/sqlite";
 
@@ -57,6 +57,30 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
         if (results.size >= limit) break;
       }
       return [...results.values()];
+    },
+
+    listRepeatedNgrams(gramSize: number, limit: number) {
+      const patterns = db.select().from(sqliteSchema.quranWordNgrams)
+        .where(eq(sqliteSchema.quranWordNgrams.gramSize, gramSize))
+        .orderBy(desc(sqliteSchema.quranWordNgrams.occurrenceCount), asc(sqliteSchema.quranWordNgrams.normalizedSequence))
+        .limit(limit).all();
+      return patterns.map((pattern) => ({
+        ...pattern,
+        occurrences: db.select({
+          occurrence: sqliteSchema.quranWordNgramOccurrences,
+          ayah: sqliteSchema.quranAyahs,
+          surah: sqliteSchema.quranSurahs,
+        }).from(sqliteSchema.quranWordNgramOccurrences)
+          .innerJoin(sqliteSchema.quranAyahs, and(
+            eq(sqliteSchema.quranWordNgramOccurrences.surahNumber, sqliteSchema.quranAyahs.surahNumber),
+            eq(sqliteSchema.quranWordNgramOccurrences.ayahNumber, sqliteSchema.quranAyahs.ayahNumber),
+          ))
+          .innerJoin(sqliteSchema.quranSurahs,
+            eq(sqliteSchema.quranAyahs.surahNumber, sqliteSchema.quranSurahs.surahNumber))
+          .where(eq(sqliteSchema.quranWordNgramOccurrences.ngramId, pattern.id))
+          .orderBy(asc(sqliteSchema.quranAyahs.globalIndex), asc(sqliteSchema.quranWordNgramOccurrences.startWordIndex))
+          .limit(100).all(),
+      }));
     },
     listAyahsForTopic(topicId: string) {
       return db.select({
