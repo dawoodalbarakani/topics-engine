@@ -14,9 +14,9 @@ SQLite is the sole supported database in development, testing, and production. P
 
 ## Quran text and word data
 
-The engine can import the verified Uthmani Quran text from Tanzil into SQLite, preserving each full ayah and ordered surface-word tokens. Topic-to-ayah links are normalized so topic pages can display the complete verse rather than only a numeric reference. See [Quran Data Model](docs/quran-data-model.md).
+The engine imports the supplied Uthmani verse and word JSON datasets into SQLite, preserving full ayah text and ordered word tokens. Topic-to-ayah links are normalized so topic pages display the complete verse rather than only a numeric reference. See [Quran Data Model](docs/quran-data-model.md).
 
-Import the source dataset with `pnpm quran:import` after `pnpm db:migrate`.
+Import the supplied files with `pnpm quran:import -- data/import/uthmani.json "data/import/uthmani(1).json"` after `pnpm db:migrate`.
 
 ## Core domain
 
