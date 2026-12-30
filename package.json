@@ -25,7 +25,8 @@
     "quran:import": "node scripts/import-quran-json.mjs",
     "topics:link-ayahs": "node scripts/import-topic-ayah-links.mjs",
     "quran:import-tanzil": "node scripts/import-quran.mjs",
-    "topics:import-legacy": "node scripts/import-legacy-topics.mjs"
+    "topics:import-legacy": "node scripts/import-legacy-topics.mjs",
+    "quran:verify": "node scripts/verify-quran.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",
