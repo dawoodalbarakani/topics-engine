@@ -31,7 +31,7 @@ The initial SQL migration creates the topic and taxonomy schema. Run:
 pnpm db:migrate
 ```
 
-The migration runner records applied migration filenames in `schema_migrations`, applies each pending file transactionally, and is safe to rerun.
+The migration runner records applied migration filenames in `schema_migrations`, applies each pending file transactionally, and is safe to rerun. Drizzle Kit-generated schema diffs are written to `drizzle/generated` so they cannot be confused with the executable SQL migrations in `drizzle/sqlite`.
 
 ## Deliberate limitations in this increment
 

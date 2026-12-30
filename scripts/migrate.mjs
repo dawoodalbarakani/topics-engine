@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 
 export function runMigrations(databasePath = process.env.SQLITE_DATABASE_PATH ?? "./data/topics.db") {

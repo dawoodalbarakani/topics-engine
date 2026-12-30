@@ -70,13 +70,11 @@ describe("SQLite TaxonomyRepository", () => {
     }))).toThrow("Parent node must belong to the same taxonomy");
   });
 
-  it("assigns a topic to a node and prevents duplicate placement in the same node", () => {
-    const { repository } = setup();
-    const now = new Date();
+  it("assigns and removes a topic placement without deleting the topic", () => {
+    const { repository, sqlite } = setup();
     repository.createTaxonomy(createTaxonomy({ id: "scheme-a", name: "A" }));
     repository.createNode(createTaxonomyNode({ id: "root", taxonomyId: "scheme-a", name: "Root" }));
     const topic = createTopic({ id: "topic-1", name: "Climate", language: "en" });
-    const sqlite = connections[connections.length - 1];
     sqlite.prepare(`INSERT INTO topics (id, status, created_at, updated_at) VALUES (?, ?, ?, ?)`)
       .run(topic.id, topic.status, topic.createdAt.getTime(), topic.updatedAt.getTime());
     repository.assignTopic("root", topic.id);
@@ -84,6 +82,6 @@ describe("SQLite TaxonomyRepository", () => {
     expect(() => repository.assignTopic("root", topic.id)).toThrow();
     repository.unassignTopic("root", topic.id);
     expect(repository.listAssignedTopicIds("root")).toEqual([]);
-    expect(now).toBeInstanceOf(Date);
+    expect(sqlite.prepare("SELECT id FROM topics WHERE id = ?").get(topic.id)).toMatchObject({ id: topic.id });
   });
 });
