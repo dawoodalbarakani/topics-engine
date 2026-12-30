@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq } from "drizzle-orm";
 import type { createSqliteDatabase } from "./client";
 import { sqliteSchema } from "./schema/sqlite";
@@ -20,13 +21,35 @@ export interface GovernanceRepository {
 
 export function createSqliteOntologyGovernanceRepository(db: Db): GovernanceRepository {
   return {
-    createEvidence(value) { db.insert(sqliteSchema.ontologyEvidenceSources).values(value).run(); },
+    createEvidence(value) {
+      db.transaction((tx) => {
+        tx.insert(sqliteSchema.ontologyEvidenceSources).values(value).run();
+        tx.insert(sqliteSchema.ontologyAuditLog).values({
+          id: randomUUID(), ontologyId: value.ontologyId, resourceType: "evidence",
+          resourceId: value.id, action: "created", actor: value.createdBy,
+          beforeJson: null, afterJson: JSON.stringify(value), createdAt: value.createdAt,
+        }).run();
+      });
+    },
     listEvidence(ontologyId) {
       return db.select().from(sqliteSchema.ontologyEvidenceSources)
         .where(eq(sqliteSchema.ontologyEvidenceSources.ontologyId, ontologyId))
         .orderBy(desc(sqliteSchema.ontologyEvidenceSources.createdAt)).all();
     },
-    attachEvidence(value) { db.insert(sqliteSchema.ontologyRelationEvidence).values(value).run(); },
+    attachEvidence(value) {
+      const relation = db.select().from(sqliteSchema.ontologyRelations)
+        .where(eq(sqliteSchema.ontologyRelations.id, value.relationId)).get();
+      if (!relation) throw new Error("Relation not found");
+      db.transaction((tx) => {
+        tx.insert(sqliteSchema.ontologyRelationEvidence).values(value).run();
+        tx.insert(sqliteSchema.ontologyAuditLog).values({
+          id: randomUUID(), ontologyId: relation.ontologyId, resourceType: "relation",
+          resourceId: relation.id, action: "evidence_attached", actor: value.attachedBy,
+          beforeJson: null, afterJson: JSON.stringify({ evidenceId: value.evidenceId }),
+          createdAt: value.attachedAt,
+        }).run();
+      });
+    },
     listRelationEvidence(relationId) {
       return db.select({
         evidence: sqliteSchema.ontologyEvidenceSources,
