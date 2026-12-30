@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, foreignKey, integer, sqliteTable, text, uniqueIndex, index } from "drizzle-orm/sqlite-core";
+import { check, foreignKey, integer, sqliteTable, text, real, uniqueIndex, index } from "drizzle-orm/sqlite-core";
 
 export const topics = sqliteTable(
   "topics",
@@ -175,7 +175,7 @@ export const ontologyRelations = sqliteTable(
     relationTypeId: text("relation_type_id").notNull(),
     subjectConceptId: text("subject_concept_id").notNull(),
     objectConceptId: text("object_concept_id").notNull(),
-    confidence: text("confidence"),
+    confidence: real("confidence"),
     provenance: text("provenance"),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   },
@@ -195,7 +195,6 @@ export const ontologyRelations = sqliteTable(
       foreignColumns: [ontologyConcepts.ontologyId, ontologyConcepts.id],
       name: "ontology_relations_object_same_ontology_fk",
     }),
-    check("ontology_relations_no_self", sql`${table.subjectConceptId} <> ${table.objectConceptId}`),
     uniqueIndex("ontology_relations_triple_unique").on(
       table.ontologyId, table.relationTypeId, table.subjectConceptId, table.objectConceptId,
     ),
