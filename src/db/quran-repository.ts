@@ -62,6 +62,77 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
     },
 
 
+    getCorpusOverview() {
+      return db.$client.prepare(`
+        SELECT
+          (SELECT COUNT(*) FROM quran_surahs) AS surahCount,
+          (SELECT COUNT(*) FROM quran_ayahs) AS ayahCount,
+          (SELECT COUNT(*) FROM quran_words) AS wordCount,
+          (SELECT COUNT(DISTINCT pattern_text) FROM quran_words) AS distinctWordForms,
+          (SELECT COUNT(*) FROM topic_ayahs) AS topicAyahLinks,
+          (SELECT COUNT(DISTINCT topic_id) FROM topic_ayahs) AS linkedTopicCount,
+          (SELECT COUNT(*) FROM quran_word_ngrams) AS indexedPatterns
+      `).get() as {
+        surahCount: number; ayahCount: number; wordCount: number;
+        distinctWordForms: number; topicAyahLinks: number;
+        linkedTopicCount: number; indexedPatterns: number;
+      };
+    },
+    listFrequentWords(limit: number) {
+      return db.$client.prepare(`
+        SELECT
+          pattern_text AS patternText,
+          MIN(text_uthmani) AS surfaceForm,
+          COUNT(*) AS occurrences,
+          COUNT(DISTINCT surah_number) AS surahCount
+        FROM quran_words
+        GROUP BY pattern_text
+        ORDER BY occurrences DESC, pattern_text ASC
+        LIMIT ?
+      `).all(limit) as Array<{
+        patternText: string; surfaceForm: string;
+        occurrences: number; surahCount: number;
+      }>;
+    },
+    listSurahProfiles() {
+      return db.$client.prepare(`
+        SELECT
+          s.surah_number AS surahNumber,
+          s.name_arabic AS nameArabic,
+          s.name_english AS nameEnglish,
+          s.revelation_type AS revelationType,
+          s.revelation_order AS revelationOrder,
+          s.ayah_count AS expectedAyahCount,
+          (SELECT COUNT(*) FROM quran_ayahs a
+            WHERE a.surah_number = s.surah_number) AS ayahCount,
+          (SELECT COUNT(*) FROM quran_words w
+            WHERE w.surah_number = s.surah_number) AS wordCount,
+          (SELECT a.text_uthmani FROM quran_ayahs a
+            WHERE a.surah_number = s.surah_number
+            ORDER BY a.global_index ASC LIMIT 1) AS openingAyahText,
+          (SELECT a.text_uthmani FROM quran_ayahs a
+            WHERE a.surah_number = s.surah_number
+            ORDER BY a.global_index DESC LIMIT 1) AS closingAyahText,
+          (SELECT w.text_uthmani FROM quran_words w
+            INNER JOIN quran_ayahs a
+              ON a.surah_number = w.surah_number AND a.ayah_number = w.ayah_number
+            WHERE w.surah_number = s.surah_number
+            ORDER BY a.global_index ASC, w.word_index ASC LIMIT 1) AS firstWord,
+          (SELECT w.text_uthmani FROM quran_words w
+            INNER JOIN quran_ayahs a
+              ON a.surah_number = w.surah_number AND a.ayah_number = w.ayah_number
+            WHERE w.surah_number = s.surah_number
+            ORDER BY a.global_index DESC, w.word_index DESC LIMIT 1) AS lastWord
+        FROM quran_surahs s
+        ORDER BY s.surah_number ASC
+      `).all() as Array<{
+        surahNumber: number; nameArabic: string; nameEnglish: string;
+        revelationType: "Meccan" | "Medinan"; revelationOrder: number;
+        expectedAyahCount: number; ayahCount: number; wordCount: number;
+        openingAyahText: string | null; closingAyahText: string | null;
+        firstWord: string | null; lastWord: string | null;
+      }>;
+    },
     wordFrequency(searchText: string) {
       const rows = db.select({
         surahNumber: sqliteSchema.quranWords.surahNumber,
