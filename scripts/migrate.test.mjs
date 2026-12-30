@@ -46,6 +46,10 @@ describe("SQLite migration runner", () => {
     expect(relationColumns).toContain("review_status");
     const auditTriggers = database.prepare("SELECT name FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'ontology_audit_log_no_%'").all();
     expect(auditTriggers).toHaveLength(2);
+    database.prepare("INSERT INTO ontologies (id, name, created_at, updated_at) VALUES (?, ?, ?, ?)").run("audit-test", "Audit test", 1, 1);
+    database.prepare("INSERT INTO ontology_audit_log (id, ontology_id, resource_type, resource_id, action, actor, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").run("audit-1", "audit-test", "relation", "r1", "created", "test", 1);
+    expect(() => database.prepare("UPDATE ontology_audit_log SET action = 'tampered' WHERE id = 'audit-1'").run()).toThrow("immutable");
+    expect(() => database.prepare("DELETE FROM ontology_audit_log WHERE id = 'audit-1'").run()).toThrow("immutable");
     database.close();
   });
 });
