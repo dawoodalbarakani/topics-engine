@@ -251,6 +251,9 @@ export const quranWords = sqliteTable(
     wordIndex: integer("word_index").notNull(),
     textUthmani: text("text_uthmani").notNull(),
     searchText: text("search_text").notNull(),
+    sourceWordId: integer("source_word_id").notNull(),
+    sourceLocation: text("source_location").notNull(),
+    sourceId: text("source_id").notNull().references(() => quranSources.id, { onDelete: "restrict" }),
   },
   (table) => [
     foreignKey({
@@ -261,6 +264,7 @@ export const quranWords = sqliteTable(
     uniqueIndex("quran_words_position_unique").on(table.surahNumber, table.ayahNumber, table.wordIndex),
     index("quran_words_verse_idx").on(table.surahNumber, table.ayahNumber, table.wordIndex),
     index("quran_words_search_idx").on(table.searchText),
+    uniqueIndex("quran_words_source_id_unique").on(table.sourceId, table.sourceWordId),
   ],
 );
 
