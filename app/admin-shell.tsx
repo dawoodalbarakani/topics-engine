@@ -15,7 +15,6 @@ const groups = [
     title: "إدارة المعرفة",
     items: [
       { href: "/ontologies", label: "الأنطولوجيا", icon: "nodes" },
-      { href: "/ontologies", label: "حوكمة المعرفة", icon: "nodes" },
       { href: "/quran", label: "مستكشف القرآن", icon: "book" },
       { href: "/quran/analytics", label: "التحليلات", icon: "chart" },
       { href: "/quran/patterns", label: "الأنماط اللفظية", icon: "search" },
