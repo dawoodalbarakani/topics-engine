@@ -59,25 +59,3 @@ CREATE TABLE topic_ayahs (
 
 CREATE INDEX topic_ayahs_topic_idx ON topic_ayahs(topic_id);
 CREATE INDEX topic_ayahs_ayah_idx ON topic_ayahs(surah_number, ayah_number);
-
-CREATE VIRTUAL TABLE quran_ayahs_fts USING fts5(
-  text_uthmani,
-  content='quran_ayahs',
-  content_rowid='global_index',
-  tokenize='unicode61'
-);
-
-CREATE TRIGGER quran_ayahs_fts_insert AFTER INSERT ON quran_ayahs BEGIN
-  INSERT INTO quran_ayahs_fts(rowid, text_uthmani) VALUES (new.global_index, new.text_uthmani);
-END;
-
-CREATE TRIGGER quran_ayahs_fts_delete AFTER DELETE ON quran_ayahs BEGIN
-  INSERT INTO quran_ayahs_fts(quran_ayahs_fts, rowid, text_uthmani)
-  VALUES ('delete', old.global_index, old.text_uthmani);
-END;
-
-CREATE TRIGGER quran_ayahs_fts_update AFTER UPDATE OF text_uthmani ON quran_ayahs BEGIN
-  INSERT INTO quran_ayahs_fts(quran_ayahs_fts, rowid, text_uthmani)
-  VALUES ('delete', old.global_index, old.text_uthmani);
-  INSERT INTO quran_ayahs_fts(rowid, text_uthmani) VALUES (new.global_index, new.text_uthmani);
-END;
