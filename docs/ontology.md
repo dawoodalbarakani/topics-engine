@@ -21,3 +21,21 @@ The ontology layer models formal concepts and typed semantic assertions independ
 - SQLite is the only supported database engine.
 
 The first ontology increment establishes the domain model and SQLite schema. Application services, repository behavior, inverse assertion semantics, transitive closure/querying, and HTTP routes are subsequent increments; they must preserve the invariants above.
+
+## HTTP API
+
+| Method | Endpoint | Purpose | Authorization |
+|---|---|---|---|
+| GET / POST | `/api/ontologies` | List or create ontologies | Read public; write token |
+| GET | `/api/ontologies/:id` | Get ontology | Public read |
+| GET / POST | `/api/ontologies/:id/concepts` | List or create concepts | Read public; write token |
+| GET / POST | `/api/ontologies/:id/relation-types` | List or define typed predicates | Read public; write token |
+| GET / POST | `/api/ontologies/:id/relations` | Query by `conceptId` or create a relation assertion | Read public; write token |
+
+All write operations require the server-side `TOPICS_API_TOKEN` bearer token. The token is not exposed to browser code.
+
+## SQLite migration
+
+The ontology tables are introduced by `drizzle/sqlite/0001_ontology.sql`; the standard migration runner applies it once and records it in `schema_migrations`.
+
+The database uses composite foreign keys to prevent a relation from connecting concepts or predicates belonging to different ontologies. SQLite triggers enforce the relation type's self-relation policy.
