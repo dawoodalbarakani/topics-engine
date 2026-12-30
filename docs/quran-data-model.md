@@ -66,6 +66,7 @@ An alternate direct Tanzil text importer is available as pnpm quran:import-tanzi
 - GET /api/quran/surahs
 - GET /api/quran/ayahs/:surah/:ayah — returns full ayah text and ordered word tokens.
 - GET /api/quran/search?q=... — searches derived word keys and returns full ayah text.
+- GET /api/quran/frequency?word=... — returns normalized word frequency and surah distribution.
 - GET /api/quran/patterns?size=2..5 — lists repeated contiguous word sequences.
 - GET /api/quran/patterns/analyze?phrase=... — finds exact 2–6 word sequences, their surah distribution, and ayah locations.
 - GET /api/quran/topics/:topicId/ayahs — returns actual verse text for a topic's linked ayahs.
