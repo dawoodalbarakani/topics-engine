@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { integer, sqliteTable, text, uniqueIndex, index } from "drizzle-orm/sqlite-core";
+import { check, foreignKey, integer, sqliteTable, text, uniqueIndex, index } from "drizzle-orm/sqlite-core";
 
 export const topics = sqliteTable(
   "topics",
@@ -52,4 +52,60 @@ export const topicAliases = sqliteTable(
   ],
 );
 
-export const sqliteSchema = { topics, topicNames, topicAliases };
+export const taxonomies = sqliteTable(
+  "taxonomies",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    description: text("description"),
+    status: text("status", { enum: ["draft", "active", "archived"] }).notNull().default("draft"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [
+    index("taxonomies_status_idx").on(table.status),
+    index("taxonomies_name_idx").on(table.name),
+  ],
+);
+
+export const taxonomyNodes = sqliteTable(
+  "taxonomy_nodes",
+  {
+    id: text("id").primaryKey(),
+    taxonomyId: text("taxonomy_id").notNull().references(() => taxonomies.id, { onDelete: "cascade" }),
+    parentId: text("parent_id"),
+    name: text("name").notNull(),
+    description: text("description"),
+    position: integer("position").notNull().default(0),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [
+    index("taxonomy_nodes_taxonomy_idx").on(table.taxonomyId),
+    index("taxonomy_nodes_parent_idx").on(table.parentId),
+    uniqueIndex("taxonomy_nodes_identity_unique").on(table.taxonomyId, table.id),
+    foreignKey({
+      columns: [table.taxonomyId, table.parentId],
+      foreignColumns: [table.taxonomyId, table.id],
+      name: "taxonomy_nodes_parent_same_taxonomy_fk",
+    }),
+    check("taxonomy_nodes_not_self_parent", sql`${table.parentId} IS NULL OR ${table.parentId} <> ${table.id}`),
+    check("taxonomy_nodes_position_nonnegative", sql`${table.position} >= 0`),
+  ],
+);
+
+export const taxonomyNodeTopics = sqliteTable(
+  "taxonomy_node_topics",
+  {
+    id: text("id").primaryKey(),
+    nodeId: text("node_id").notNull().references(() => taxonomyNodes.id, { onDelete: "cascade" }),
+    topicId: text("topic_id").notNull().references(() => topics.id, { onDelete: "restrict" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("taxonomy_node_topic_unique").on(table.nodeId, table.topicId),
+    index("taxonomy_node_topics_topic_idx").on(table.topicId),
+  ],
+);
+
+export const sqliteSchema = { topics, topicNames, topicAliases, taxonomies, taxonomyNodes, taxonomyNodeTopics };

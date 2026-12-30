@@ -1,7 +1,6 @@
 # Initial Architecture
 
 ## Scope
-
 Topics Engine is a general-purpose topic and knowledge-structure engine. It is not a Qur'an-specific application and must not depend on Midad.
 
 ## Domain boundaries
@@ -17,6 +16,10 @@ Topics Engine is a general-purpose topic and knowledge-structure engine. It is n
 - **Metadata:** extensible descriptive properties with defined provenance.
 
 Do not conflate a topic's identity with its placement in a taxonomy or ontology.
+
+## Taxonomy model
+
+Taxonomy schemes are independent from topic identity. A scheme contains a hierarchy of nodes, and topics are attached through a separate many-to-many placement table. A topic may be classified in multiple schemes without duplication. Parent nodes are constrained to the same taxonomy, and application operations reject cyclic moves.
 
 ## Legacy import
 
