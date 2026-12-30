@@ -15,6 +15,7 @@ const groups = [
     title: "إدارة المعرفة",
     items: [
       { href: "/ontologies", label: "الأنطولوجيا", icon: "nodes" },
+      { href: "/ontologies", label: "حوكمة المعرفة", icon: "nodes" },
       { href: "/quran", label: "مستكشف القرآن", icon: "book" },
       { href: "/quran/analytics", label: "التحليلات", icon: "chart" },
       { href: "/quran/patterns", label: "الأنماط اللفظية", icon: "search" },
@@ -36,6 +37,7 @@ function Glyph({ name }: { name: string }) {
 function pageTitle(pathname: string) {
   if (pathname === "/") return "نظرة عامة";
   if (pathname === "/ontologies") return "إدارة الأنطولوجيا";
+  if (pathname.includes("/governance")) return "حوكمة المعرفة";
   if (pathname.startsWith("/ontologies/")) return "مساحة الأنطولوجيا";
   if (pathname === "/quran") return "مستكشف القرآن";
   if (pathname.startsWith("/quran/analytics")) return "تحليلات القرآن";
