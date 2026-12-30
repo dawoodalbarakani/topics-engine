@@ -300,9 +300,9 @@ export function importQuranJson({
 if (process.argv[1] && process.argv[1].endsWith("import-quran-json.mjs")) {
   try {
     const result = importQuranJson({ versePath: process.argv[2], wordPath: process.argv[3] });
-    process.stdout.write(`Quran JSON import complete: ${JSON.stringify(result)}\\n`);
+    process.stdout.write(`Quran JSON import complete: ${JSON.stringify(result)}\n`);
   } catch (error) {
-    process.stderr.write(`Quran JSON import failed: ${error instanceof Error ? error.message : String(error)}\\n`);
+    process.stderr.write(`Quran JSON import failed: ${error instanceof Error ? error.message : String(error)}\n`);
     process.exitCode = 1;
   }
 }
