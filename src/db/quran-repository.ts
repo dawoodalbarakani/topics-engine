@@ -102,60 +102,57 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
     analyzeSequence(tokens: string[], limit: number) {
       const target = tokens.filter(Boolean);
       if (!target.length) return { totalOccurrences: 0, surahDistribution: [], occurrences: [] };
-      const allWords = db.select().from(sqliteSchema.quranWords)
-        .orderBy(
-          asc(sqliteSchema.quranWords.surahNumber),
-          asc(sqliteSchema.quranWords.ayahNumber),
-          asc(sqliteSchema.quranWords.wordIndex),
-        ).all();
-      const distribution = new Map<number, number>();
-      const occurrences: Array<{
+
+      // Keep the query fully parameterized. Each token is matched against the
+      // indexed pattern_text column and every join enforces same-ayah adjacency.
+      const joins = target.slice(1).map((_, offset) => {
+        const previous = offset;
+        const current = offset + 1;
+        return `INNER JOIN quran_words w${current}
+          ON w${current}.surah_number = w0.surah_number
+          AND w${current}.ayah_number = w0.ayah_number
+          AND w${current}.word_index = w0.word_index + ${current}
+          AND w${current}.pattern_text = ?`;
+      }).join("\n");
+      const fromAndWhere = `FROM quran_words w0
+        ${joins}
+        WHERE w0.pattern_text = ?`;
+      const params = [...target.slice(1), target[0]];
+
+      const total = db.$client.prepare(`SELECT COUNT(*) AS total ${fromAndWhere}`)
+        .get(...params) as { total: number };
+      const distribution = db.$client.prepare(`
+        SELECT w0.surah_number AS surahNumber, COUNT(*) AS occurrences
+        ${fromAndWhere}
+        GROUP BY w0.surah_number
+        ORDER BY w0.surah_number
+      `).all(...params) as Array<{ surahNumber: number; occurrences: number }>;
+      const rows = db.$client.prepare(`
+        SELECT
+          w0.surah_number AS surahNumber,
+          w0.ayah_number AS ayahNumber,
+          w0.word_index AS startWordIndex,
+          a.global_index AS globalIndex,
+          a.text_uthmani AS ayahText,
+          s.name_arabic AS surahName
+        ${fromAndWhere}
+        INNER JOIN quran_ayahs a
+          ON a.surah_number = w0.surah_number AND a.ayah_number = w0.ayah_number
+        INNER JOIN quran_surahs s ON s.surah_number = w0.surah_number
+        ORDER BY a.global_index, w0.word_index
+        LIMIT ?
+      `).all(...params, limit) as Array<{
         surahNumber: number; surahName: string; ayahNumber: number;
-        globalIndex: number; startWordIndex: number; matchedWords: string[]; ayahText: string;
-      }> = [];
-      let totalOccurrences = 0;
-      for (let index = 0; index <= allWords.length - target.length; index += 1) {
-        const first = allWords[index];
-        if (first.patternText !== target[0]) continue;
-        let matches = true;
-        for (let offset = 1; offset < target.length; offset += 1) {
-          const next = allWords[index + offset];
-          if (!next || next.surahNumber !== first.surahNumber ||
-              next.ayahNumber !== first.ayahNumber ||
-              next.wordIndex !== first.wordIndex + offset ||
-              next.patternText !== target[offset]) {
-            matches = false;
-            break;
-          }
-        }
-        if (!matches) continue;
-        totalOccurrences += 1;
-        distribution.set(first.surahNumber, (distribution.get(first.surahNumber) ?? 0) + 1);
-        if (occurrences.length >= limit) continue;
-        const ayah = db.select().from(sqliteSchema.quranAyahs)
-          .where(and(
-            eq(sqliteSchema.quranAyahs.surahNumber, first.surahNumber),
-            eq(sqliteSchema.quranAyahs.ayahNumber, first.ayahNumber),
-          )).get();
-        const surah = db.select().from(sqliteSchema.quranSurahs)
-          .where(eq(sqliteSchema.quranSurahs.surahNumber, first.surahNumber)).get();
-        if (!ayah || !surah) continue;
-        occurrences.push({
-          surahNumber: first.surahNumber,
-          surahName: surah.nameArabic,
-          ayahNumber: first.ayahNumber,
-          globalIndex: ayah.globalIndex,
-          startWordIndex: first.wordIndex,
-          matchedWords: allWords.slice(index, index + target.length).map((word) => word.textUthmani),
-          ayahText: ayah.textUthmani,
-        });
-      }
+        globalIndex: number; startWordIndex: number; ayahText: string;
+      }>;
+
       return {
-        totalOccurrences,
-        surahDistribution: [...distribution.entries()]
-          .sort((a, b) => a[0] - b[0])
-          .map(([surahNumber, occurrences]) => ({ surahNumber, occurrences })),
-        occurrences,
+        totalOccurrences: total.total,
+        surahDistribution: distribution,
+        occurrences: rows.map((row) => ({
+          ...row,
+          matchedWords: target,
+        })),
       };
     },
     listAyahsForTopic(topicId: string) {
