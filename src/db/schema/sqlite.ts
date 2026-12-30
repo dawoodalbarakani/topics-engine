@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, foreignKey, integer, primaryKey, sqliteTable, text, real, uniqueIndex, index } from "drizzle-orm/sqlite-core";
+import { check, foreignKey, integer, sqliteTable, text, real, uniqueIndex, index } from "drizzle-orm/sqlite-core";
 
 export const topics = sqliteTable(
   "topics",
