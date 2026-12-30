@@ -39,8 +39,8 @@ describe("uploaded Quran JSON import", () => {
 
   it("finds repeated contiguous word sequences without crossing ayah boundaries", () => {
     const words = [
-      { surahNumber: 1, ayahNumber: 1, wordIndex: 1, textUthmani: "قُلْ", searchText: "قل" },
-      { surahNumber: 1, ayahNumber: 1, wordIndex: 2, textUthmani: "هُوَ", searchText: "هو" },
+      { surahNumber: 1, ayahNumber: 1, wordIndex: 1, textUthmani: "قُلْ", searchText: "قل", patternText: "قُل" },
+      { surahNumber: 1, ayahNumber: 1, wordIndex: 2, textUthmani: "هُوَ", searchText: "هو", patternText: "هُوَ" },
       { surahNumber: 1, ayahNumber: 2, wordIndex: 1, textUthmani: "قُلْ", searchText: "قل" },
       { surahNumber: 1, ayahNumber: 2, wordIndex: 2, textUthmani: "هُوَ", searchText: "هو" },
     ];
