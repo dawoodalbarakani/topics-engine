@@ -37,7 +37,7 @@ The word records are surface tokens, not morphological segmentation. Prefixes an
 
 ## Quranic sequence and pattern analysis
 
-Every ayah has a canonical global order. Every word token has a stable source ID and position within its ayah. The importer builds repeated n-gram indexes (sizes 2–5) from the ordered word records. This supports reproducible analysis of:
+Every ayah has a canonical global order. Every word token has a stable source ID and position within its ayah. The importer builds repeated n-gram indexes (sizes 2–5) from the ordered word records using the conservative pattern_text key, not the broader search key. This avoids merging words solely because of hamza, ta marbuta, or alif maqsurah normalization. This supports reproducible analysis of:
 
 - word and phrase frequencies;
 - adjacent word pairs and repeated n-grams;
