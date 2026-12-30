@@ -14,6 +14,7 @@ export default function Home() {
     <main className="shell">
       <header className="topbar">
         <Link className="brand" href="/">Topics Engine</Link>
+        <nav className="home-nav"><Link href="/ontologies">إدارة الأنطولوجيا</Link><Link href="/quran/analytics">تحليلات القرآن</Link></nav>
         <span className="status">نواة مستقلة · قيد التأسيس</span>
       </header>
 
