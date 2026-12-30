@@ -12,3 +12,6 @@ coverage/
 *.sqlite-journal
 *.db
 .DS_Store
+
+# Local Quran source JSON imports (keep out of the public repository)
+data/import/
