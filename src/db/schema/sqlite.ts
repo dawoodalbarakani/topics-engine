@@ -177,6 +177,7 @@ export const ontologyRelations = sqliteTable(
     objectConceptId: text("object_concept_id").notNull(),
     confidence: real("confidence"),
     provenance: text("provenance"),
+    reviewStatus: text("review_status", { enum: ["proposed", "approved", "rejected", "deprecated"] }).notNull().default("approved"),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   },
   (table) => [
@@ -205,6 +206,47 @@ export const ontologyRelations = sqliteTable(
   ],
 );
 
+
+export const ontologyEvidenceSources = sqliteTable("ontology_evidence_sources", {
+  id: text("id").primaryKey(),
+  ontologyId: text("ontology_id").notNull().references(() => ontologies.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: ["document", "url", "quran_ayah", "citation", "manual_note", "import"] }).notNull(),
+  title: text("title").notNull(),
+  uri: text("uri"),
+  locator: text("locator"),
+  excerpt: text("excerpt"),
+  notes: text("notes"),
+  createdBy: text("created_by").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [
+  index("ontology_evidence_sources_ontology_idx").on(table.ontologyId, table.createdAt),
+  index("ontology_evidence_sources_kind_idx").on(table.ontologyId, table.kind),
+]);
+
+export const ontologyRelationEvidence = sqliteTable("ontology_relation_evidence", {
+  relationId: text("relation_id").notNull().references(() => ontologyRelations.id, { onDelete: "cascade" }),
+  evidenceId: text("evidence_id").notNull().references(() => ontologyEvidenceSources.id, { onDelete: "restrict" }),
+  attachedBy: text("attached_by").notNull(),
+  attachedAt: integer("attached_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [
+  uniqueIndex("ontology_relation_evidence_identity_unique").on(table.relationId, table.evidenceId),
+  index("ontology_relation_evidence_evidence_idx").on(table.evidenceId),
+]);
+
+export const ontologyAuditLog = sqliteTable("ontology_audit_log", {
+  id: text("id").primaryKey(),
+  ontologyId: text("ontology_id").notNull().references(() => ontologies.id, { onDelete: "cascade" }),
+  resourceType: text("resource_type").notNull(),
+  resourceId: text("resource_id").notNull(),
+  action: text("action").notNull(),
+  actor: text("actor").notNull(),
+  beforeJson: text("before_json"),
+  afterJson: text("after_json"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [
+  index("ontology_audit_log_ontology_created_idx").on(table.ontologyId, table.createdAt),
+  index("ontology_audit_log_resource_idx").on(table.resourceType, table.resourceId),
+]);
 
 export const quranSources = sqliteTable("quran_sources", {
   id: text("id").primaryKey(),
@@ -337,6 +379,7 @@ export const quranWordNgramOccurrences = sqliteTable(
 export const sqliteSchema = {
   topics, topicNames, topicAliases, taxonomies, taxonomyNodes, taxonomyNodeTopics,
   ontologies, ontologyConcepts, ontologyRelationTypes, ontologyRelations,
+  ontologyEvidenceSources, ontologyRelationEvidence, ontologyAuditLog,
   quranSources, quranSurahs, quranAyahs, quranWords, topicAyahs,
   quranWordNgrams, quranWordNgramOccurrences,
 };
