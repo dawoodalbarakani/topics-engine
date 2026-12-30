@@ -133,6 +133,57 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
         firstWord: string | null; lastWord: string | null;
       }>;
     },
+    listSurahLexicalSimilarities(limit: number) {
+      return db.$client.prepare(`
+        WITH surah_terms AS (
+          SELECT DISTINCT surah_number, pattern_text
+          FROM quran_words
+          WHERE pattern_text <> ''
+        ),
+        surah_counts AS (
+          SELECT surah_number, COUNT(*) AS form_count
+          FROM surah_terms
+          GROUP BY surah_number
+        ),
+        shared_terms AS (
+          SELECT
+            first.surah_number AS first_surah_number,
+            second.surah_number AS second_surah_number,
+            COUNT(*) AS shared_forms
+          FROM surah_terms first
+          INNER JOIN surah_terms second
+            ON second.pattern_text = first.pattern_text
+            AND second.surah_number > first.surah_number
+          GROUP BY first.surah_number, second.surah_number
+          HAVING COUNT(*) >= 2
+        )
+        SELECT
+          shared.first_surah_number AS firstSurahNumber,
+          first_surah.name_arabic AS firstSurahName,
+          shared.second_surah_number AS secondSurahNumber,
+          second_surah.name_arabic AS secondSurahName,
+          shared.shared_forms AS sharedForms,
+          (first_count.form_count + second_count.form_count - shared.shared_forms) AS unionForms,
+          CAST(shared.shared_forms AS REAL) /
+            (first_count.form_count + second_count.form_count - shared.shared_forms) AS jaccardSimilarity
+        FROM shared_terms shared
+        INNER JOIN surah_counts first_count
+          ON first_count.surah_number = shared.first_surah_number
+        INNER JOIN surah_counts second_count
+          ON second_count.surah_number = shared.second_surah_number
+        INNER JOIN quran_surahs first_surah
+          ON first_surah.surah_number = shared.first_surah_number
+        INNER JOIN quran_surahs second_surah
+          ON second_surah.surah_number = shared.second_surah_number
+        ORDER BY jaccardSimilarity DESC, shared.shared_forms DESC,
+          shared.first_surah_number ASC, shared.second_surah_number ASC
+        LIMIT ?
+      `).all(limit) as Array<{
+        firstSurahNumber: number; firstSurahName: string;
+        secondSurahNumber: number; secondSurahName: string;
+        sharedForms: number; unionForms: number; jaccardSimilarity: number;
+      }>;
+    },
     wordFrequency(searchText: string) {
       const rows = db.select({
         surahNumber: sqliteSchema.quranWords.surahNumber,
