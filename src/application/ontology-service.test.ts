@@ -63,4 +63,60 @@ describe("Ontology application service", () => {
       inverseRelationTypeId: "inverse",
     })).toThrow("same ontology");
   });
+
+  it("builds an ontology graph with explicit and non-persisted transitive, inverse, and symmetric edges", () => {
+    const service = createOntologyService(memoryRepository());
+    service.create({ id: "graph", name: "Graph" });
+    for (const [id, preferredLabel] of [
+      ["a", "المفهوم أ"], ["b", "المفهوم ب"], ["c", "المفهوم ج"],
+    ]) service.createConcept({ id, ontologyId: "graph", preferredLabel });
+
+    service.createRelationType({
+      id: "is-a", ontologyId: "graph", code: "is_a", label: "أعمّ من", transitive: true,
+    });
+    service.createRelationType({
+      id: "has-part", ontologyId: "graph", code: "has_part", label: "يحتوي على",
+      inverseRelationTypeId: "part-of",
+    });
+    service.createRelationType({
+      id: "part-of", ontologyId: "graph", code: "part_of", label: "جزء من",
+      inverseRelationTypeId: "has-part",
+    });
+    service.createRelationType({
+      id: "related", ontologyId: "graph", code: "related_to", label: "مرتبط بـ", symmetric: true,
+    });
+    service.createRelation({
+      id: "r1", ontologyId: "graph", relationTypeId: "is-a", subjectConceptId: "a", objectConceptId: "b",
+      provenance: "curated",
+    });
+    service.createRelation({
+      id: "r2", ontologyId: "graph", relationTypeId: "is-a", subjectConceptId: "b", objectConceptId: "c",
+      provenance: "curated",
+    });
+    service.createRelation({
+      id: "r3", ontologyId: "graph", relationTypeId: "has-part", subjectConceptId: "a", objectConceptId: "b",
+    });
+    service.createRelation({
+      id: "r4", ontologyId: "graph", relationTypeId: "related", subjectConceptId: "b", objectConceptId: "c",
+    });
+
+    const graph = service.getGraph("graph");
+    expect(graph.nodes).toHaveLength(3);
+    expect(graph.edges).toContainEqual(expect.objectContaining({
+      id: "r1", subjectConceptId: "a", objectConceptId: "b", inferred: false,
+    }));
+    expect(graph.edges).toContainEqual(expect.objectContaining({
+      relationTypeId: "is-a", subjectConceptId: "a", objectConceptId: "c",
+      inferred: true, inference: "transitive", evidenceRelationIds: ["r1", "r2"],
+    }));
+    expect(graph.edges).toContainEqual(expect.objectContaining({
+      relationTypeId: "part-of", subjectConceptId: "b", objectConceptId: "a",
+      inferred: true, inference: "inverse", evidenceRelationIds: ["r3"],
+    }));
+    expect(graph.edges).toContainEqual(expect.objectContaining({
+      relationTypeId: "related", subjectConceptId: "c", objectConceptId: "b",
+      inferred: true, inference: "symmetric", evidenceRelationIds: ["r4"],
+    }));
+  });
+
 });
