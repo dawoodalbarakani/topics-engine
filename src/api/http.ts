@@ -7,16 +7,17 @@ import {
 } from "../application/taxonomy-service";
 import { TopicNotFoundError } from "../application/topic-service";
 import { OntologyConceptNotFoundError, OntologyNotFoundError, OntologyRelationTypeNotFoundError } from "../application/ontology-service";
+import { GovernanceNotFoundError, GovernanceValidationError } from "../application/ontology-governance-service";
 import { TaxonomyDomainError } from "../domain/taxonomy";
 import { OntologyDomainError } from "../domain/ontology";
 import { QuranAyahNotFoundError, QuranSequenceQueryError } from "../application/quran-service";
 import { TopicDomainError } from "../domain/topic";
 
 export function jsonError(error: unknown) {
-  if (error instanceof TopicNotFoundError || error instanceof TaxonomyNotFoundError || error instanceof TaxonomyNodeNotFoundError || error instanceof OntologyNotFoundError || error instanceof OntologyConceptNotFoundError || error instanceof OntologyRelationTypeNotFoundError || error instanceof QuranAyahNotFoundError) {
+  if (error instanceof TopicNotFoundError || error instanceof TaxonomyNotFoundError || error instanceof TaxonomyNodeNotFoundError || error instanceof OntologyNotFoundError || error instanceof OntologyConceptNotFoundError || error instanceof OntologyRelationTypeNotFoundError || error instanceof GovernanceNotFoundError || error instanceof QuranAyahNotFoundError) {
     return NextResponse.json({ error: { code: "RESOURCE_NOT_FOUND", message: error.message } }, { status: 404 });
   }
-  if (error instanceof TopicDomainError || error instanceof TaxonomyDomainError || error instanceof OntologyDomainError || error instanceof ZodError || error instanceof SyntaxError || error instanceof QuranSequenceQueryError) {
+  if (error instanceof TopicDomainError || error instanceof TaxonomyDomainError || error instanceof OntologyDomainError || error instanceof GovernanceValidationError || error instanceof ZodError || error instanceof SyntaxError || error instanceof QuranSequenceQueryError) {
     return NextResponse.json({
       error: {
         code: "VALIDATION_ERROR",
