@@ -265,6 +265,7 @@ export const quranWords = sqliteTable(
     uniqueIndex("quran_words_position_unique").on(table.surahNumber, table.ayahNumber, table.wordIndex),
     index("quran_words_verse_idx").on(table.surahNumber, table.ayahNumber, table.wordIndex),
     index("quran_words_search_idx").on(table.searchText),
+    index("quran_words_pattern_idx").on(table.patternText),
     uniqueIndex("quran_words_source_id_unique").on(table.sourceId, table.sourceWordId),
   ],
 );
