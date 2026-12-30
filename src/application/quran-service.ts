@@ -25,6 +25,11 @@ export function createQuranService(db: ReturnType<typeof createSqliteDatabase>) 
       if (!normalized) return [];
       return repository.searchWords(normalized, Math.max(1, Math.min(limit, 100)));
     },
+    patterns(gramSize = 2, limit = 50) {
+      const size = Math.max(2, Math.min(5, Math.trunc(gramSize)));
+      const count = Math.max(1, Math.min(100, Math.trunc(limit)));
+      return repository.listRepeatedNgrams(size, count);
+    },
     listAyahsForTopic(topicId: string) {
       return repository.listAyahsForTopic(topicId);
     },
