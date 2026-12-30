@@ -1,4 +1,4 @@
-CREATE TABLE quran_sources (
+CREATE TABLE IF NOT EXISTS quran_sources (
   id TEXT PRIMARY KEY NOT NULL,
   name TEXT NOT NULL,
   version TEXT NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE quran_sources (
   imported_at TEXT NOT NULL
 );
 
-CREATE TABLE quran_surahs (
+CREATE TABLE IF NOT EXISTS quran_surahs (
   surah_number INTEGER PRIMARY KEY NOT NULL CHECK(surah_number BETWEEN 1 AND 114),
   name_arabic TEXT NOT NULL,
   transliteration TEXT NOT NULL,
@@ -19,7 +19,7 @@ CREATE TABLE quran_surahs (
   ayah_count INTEGER NOT NULL CHECK(ayah_count > 0)
 );
 
-CREATE TABLE quran_ayahs (
+CREATE TABLE IF NOT EXISTS quran_ayahs (
   global_index INTEGER PRIMARY KEY NOT NULL,
   surah_number INTEGER NOT NULL REFERENCES quran_surahs(surah_number) ON DELETE RESTRICT,
   ayah_number INTEGER NOT NULL CHECK(ayah_number > 0),
@@ -28,9 +28,9 @@ CREATE TABLE quran_ayahs (
   UNIQUE(surah_number, ayah_number)
 );
 
-CREATE INDEX quran_ayahs_surah_order_idx ON quran_ayahs(surah_number, ayah_number);
+CREATE INDEX IF NOT EXISTS quran_ayahs_surah_order_idx ON quran_ayahs(surah_number, ayah_number);
 
-CREATE TABLE quran_words (
+CREATE TABLE IF NOT EXISTS quran_words (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   surah_number INTEGER NOT NULL,
   ayah_number INTEGER NOT NULL,
@@ -45,11 +45,12 @@ CREATE TABLE quran_words (
   UNIQUE(surah_number, ayah_number, word_index)
 );
 
-CREATE INDEX quran_words_verse_idx ON quran_words(surah_number, ayah_number, word_index);
-CREATE INDEX quran_words_search_idx ON quran_words(search_text);
-CREATE UNIQUE INDEX quran_words_source_id_unique ON quran_words(source_id, source_word_id);
+CREATE INDEX IF NOT EXISTS quran_words_verse_idx ON quran_words(surah_number, ayah_number, word_index);
+CREATE INDEX IF NOT EXISTS quran_words_search_idx ON quran_words(search_text);
+CREATE INDEX IF NOT EXISTS quran_words_source_location_idx ON quran_words(source_location);
+CREATE UNIQUE INDEX IF NOT EXISTS quran_words_source_id_unique ON quran_words(source_id, source_word_id);
 
-CREATE TABLE topic_ayahs (
+CREATE TABLE IF NOT EXISTS topic_ayahs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   topic_id TEXT NOT NULL REFERENCES topics(id) ON DELETE RESTRICT,
   surah_number INTEGER NOT NULL,
@@ -61,5 +62,5 @@ CREATE TABLE topic_ayahs (
   UNIQUE(topic_id, surah_number, ayah_number)
 );
 
-CREATE INDEX topic_ayahs_topic_idx ON topic_ayahs(topic_id);
-CREATE INDEX topic_ayahs_ayah_idx ON topic_ayahs(surah_number, ayah_number);
+CREATE INDEX IF NOT EXISTS topic_ayahs_topic_idx ON topic_ayahs(topic_id);
+CREATE INDEX IF NOT EXISTS topic_ayahs_ayah_idx ON topic_ayahs(surah_number, ayah_number);
