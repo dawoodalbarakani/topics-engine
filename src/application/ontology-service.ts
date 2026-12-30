@@ -45,13 +45,9 @@ export function createOntologyService(repository: OntologyRepository) {
       preferredLabel: string; definition?: string | null;
     }): OntologyConcept {
       requireOntology(input.ontologyId);
-      return repository.createConcept
-        ? (() => {
-          const value = createOntologyConcept(input);
-          repository.createConcept(value);
-          return value;
-        })()
-        : createOntologyConcept(input);
+      const value = createOntologyConcept(input);
+      repository.createConcept(value);
+      return value;
     },
     listConcepts(ontologyId: string): OntologyConcept[] {
       requireOntology(ontologyId);
