@@ -149,7 +149,8 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
           SELECT
             first.surah_number AS first_surah_number,
             second.surah_number AS second_surah_number,
-            COUNT(*) AS shared_forms
+            COUNT(*) AS shared_forms,
+            GROUP_CONCAT(first.pattern_text, '، ') AS shared_form_keys
           FROM surah_terms first
           INNER JOIN surah_terms second
             ON second.pattern_text = first.pattern_text
@@ -163,6 +164,7 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
           shared.second_surah_number AS secondSurahNumber,
           second_surah.name_arabic AS secondSurahName,
           shared.shared_forms AS sharedForms,
+          shared.shared_form_keys AS sharedFormKeys,
           (first_count.form_count + second_count.form_count - shared.shared_forms) AS unionForms,
           CAST(shared.shared_forms AS REAL) /
             (first_count.form_count + second_count.form_count - shared.shared_forms) AS jaccardSimilarity
@@ -181,7 +183,7 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
       `).all(limit) as Array<{
         firstSurahNumber: number; firstSurahName: string;
         secondSurahNumber: number; secondSurahName: string;
-        sharedForms: number; unionForms: number; jaccardSimilarity: number;
+        sharedForms: number; sharedFormKeys: string; unionForms: number; jaccardSimilarity: number;
       }>;
     },
     wordFrequency(searchText: string) {
