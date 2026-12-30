@@ -1,55 +1,72 @@
 import Link from "next/link";
+import { getOntologyService } from "@/src/db/runtime";
 
-const capabilities = [
-  ["إدارة الموضوعات", "سجل موحد للموضوعات ومعرّفات مستقرة."],
-  ["التصنيفات الهرمية", "إنشاء تصنيفات متعددة ومستقلة."],
-  ["الأنطولوجيا", "نمذجة المفاهيم والأنواع الدلالية."],
-  ["العلاقات", "تعريف العلاقات الموجّهة بين الموضوعات."],
-  ["تعدد اللغات", "الأسماء والمرادفات والأوصاف بلغات متعددة."],
-  ["البحث والاستكشاف", "استكشاف الموضوعات والعلاقات ومصادرها."],
-] as const;
+export const dynamic = "force-dynamic";
+
+const modules = [
+  { href: "/ontologies", code: "01", title: "الأنطولوجيا", description: "نمذجة المفاهيم وأنواع العلاقات وبناء الرسم المعرفي.", icon: "◈" },
+  { href: "/quran", code: "02", title: "مستكشف القرآن", description: "استعراض السور والآيات والنص العثماني ومراجع الموضوعات.", icon: "۞" },
+  { href: "/quran/analytics", code: "03", title: "تحليلات corpus", description: "إحصاءات corpus والتحليل اللفظي والتقارب بين السور.", icon: "▥" },
+  { href: "/quran/patterns", code: "04", title: "الأنماط اللفظية", description: "البحث عن التسلسلات اللفظية المتجاورة ومواقع ورودها.", icon: "⌕" },
+];
 
 export default function Home() {
+  const ontologyCount = getOntologyService().list().length;
   return (
-    <main className="shell">
-      <header className="topbar">
-        <Link className="brand" href="/">Topics Engine</Link>
-        <nav className="home-nav"><Link href="/ontologies">إدارة الأنطولوجيا</Link><Link href="/quran/analytics">تحليلات القرآن</Link></nav>
-        <span className="status">نواة مستقلة · قيد التأسيس</span>
-      </header>
-
-      <section className="hero">
-        <p className="eyebrow">KNOWLEDGE TOPIC MANAGEMENT</p>
-        <h1>محرك مستقل لإدارة الموضوعات والمعرفة</h1>
-        <p className="intro">
-          منصة قابلة لإعادة الاستخدام لبناء الموضوعات والتصنيفات والأنطولوجيا
-          والعلاقات الدلالية، دون الارتباط بمجال معرفي أو تطبيق بعينه.
-        </p>
+    <div className="dashboard-page">
+      <section className="welcome-panel">
+        <div>
+          <span className="page-eyebrow">KNOWLEDGE MANAGEMENT PLATFORM</span>
+          <h1>مساحة إدارة المعرفة</h1>
+          <p>محرك مستقل لبناء الموضوعات والتصنيفات والأنطولوجيا والعلاقات الدلالية، مع أدوات تحليل corpus قابلة للتوسع.</p>
+        </div>
+        <div className="welcome-symbol" aria-hidden="true"><span>◈</span><i /><b /></div>
       </section>
 
-      <section className="section">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">CORE MODULES</p>
-            <h2>مكونات المحرك</h2>
-          </div>
-          <span className="count">06 وحدات أساسية</span>
+      <section className="stats-grid" aria-label="ملخص النظام">
+        <article className="stat-card">
+          <div className="stat-top"><span>الأنطولوجيا المسجلة</span><span className="stat-icon">◈</span></div>
+          <strong>{ontologyCount.toLocaleString("ar")}</strong>
+          <small>نماذج معرفية مستقلة</small>
+        </article>
+        <article className="stat-card">
+          <div className="stat-top"><span>السور القرآنية</span><span className="stat-icon">۞</span></div>
+          <strong>١١٤</strong>
+          <small>ضمن corpus القرآني</small>
+        </article>
+        <article className="stat-card">
+          <div className="stat-top"><span>الآيات</span><span className="stat-icon">⌁</span></div>
+          <strong>٦٬٢٣٦</strong>
+          <small>نصوص عثمانية مفهرسة</small>
+        </article>
+        <article className="stat-card">
+          <div className="stat-top"><span>قاعدة البيانات</span><span className="stat-icon">▤</span></div>
+          <strong className="stat-status">SQLite</strong>
+          <small>محرك تخزين محلي موحد</small>
+        </article>
+      </section>
+
+      <section className="module-section">
+        <div className="section-title-row">
+          <div><span className="page-eyebrow">WORKSPACES</span><h2>الوحدات الرئيسية</h2></div>
+          <span className="section-hint">اختر وحدة للمتابعة</span>
         </div>
-        <div className="grid">
-          {capabilities.map(([title, description], index) => (
-            <article className="module" key={title}>
-              <span className="module-index">{String(index + 1).padStart(2, "0")}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </article>
+        <div className="workspace-grid">
+          {modules.map((module) => (
+            <Link href={module.href} className="workspace-card" key={module.code}>
+              <div className="workspace-card-top"><span className="workspace-icon">{module.icon}</span><span className="workspace-code">{module.code}</span></div>
+              <h3>{module.title}</h3>
+              <p>{module.description}</p>
+              <span className="workspace-link">فتح الوحدة <b>←</b></span>
+            </Link>
           ))}
         </div>
       </section>
 
-      <footer className="footer">
-        <span>Topics Engine</span>
-        <span>Next.js · TypeScript</span>
-      </footer>
-    </main>
+      <section className="quick-note">
+        <span className="quick-note-icon">✓</span>
+        <div><strong>نواة مستقلة وقابلة لإعادة الاستخدام</strong><p>تُفصل البيانات المرجعية عن طبقات العرض والتحليل، وتُحفظ العلاقات المستنتجة منفصلة عن العلاقات المثبتة.</p></div>
+      </section>
+    </div>
   );
 }
