@@ -13,7 +13,7 @@ const modules = [
 export default function Home() {
   const ontologyCount = getOntologyService().list().length;
   return (
-    <div className="dashboard-page">
+    <main className="dashboard-page">
       <section className="welcome-panel">
         <div>
           <span className="page-eyebrow">KNOWLEDGE MANAGEMENT PLATFORM</span>
@@ -67,6 +67,6 @@ export default function Home() {
         <span className="quick-note-icon">✓</span>
         <div><strong>نواة مستقلة وقابلة لإعادة الاستخدام</strong><p>تُفصل البيانات المرجعية عن طبقات العرض والتحليل، وتُحفظ العلاقات المستنتجة منفصلة عن العلاقات المثبتة.</p></div>
       </section>
-    </div>
+    </main>
   );
 }
