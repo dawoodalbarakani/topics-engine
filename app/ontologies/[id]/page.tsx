@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOntologyService } from "@/src/db/runtime";
+import type { Ontology } from "@/src/domain/ontology";
 import { OntologyWorkspace } from "./ontology-workspace";
 
 type Props = { params: Promise<{ id: string }> };
@@ -10,8 +11,9 @@ export const dynamic = "force-dynamic";
 export default async function OntologyPage({ params }: Props) {
   const { id } = await params;
   const service = getOntologyService();
-  let ontology;
-  try { ontology = service.get(id); } catch { notFound(); }
+  const ontology: Ontology = (() => {
+    try { return service.get(id); } catch { notFound(); }
+  })();
   const concepts = service.listConcepts(id);
   const relationTypes = service.listRelationTypes(id);
   const graph = service.getGraph(id);
