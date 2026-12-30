@@ -20,10 +20,6 @@ export default async function OntologyPage({ params }: Props) {
 
   return (
     <main className="app-shell" dir="rtl">
-      <header className="page-topbar">
-        <Link href="/" className="brand">Topics Engine</Link>
-        <nav><Link href="/ontologies">الأنطولوجيات</Link><Link href="/quran/analytics">تحليلات القرآن</Link></nav>
-      </header>
       <section className="page-intro">
         <Link href="/ontologies" className="back-link">العودة إلى الأنطولوجيات</Link>
         <span className="eyebrow">ONTOLOGY WORKSPACE</span>
