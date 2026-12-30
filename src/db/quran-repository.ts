@@ -19,12 +19,14 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
       if (!ayah) return null;
       const surah = db.select().from(sqliteSchema.quranSurahs)
         .where(eq(sqliteSchema.quranSurahs.surahNumber, surahNumber)).get() ?? null;
+      const source = db.select().from(sqliteSchema.quranSources)
+        .where(eq(sqliteSchema.quranSources.id, ayah.sourceId)).get() ?? null;
       const words = db.select().from(sqliteSchema.quranWords)
         .where(and(
           eq(sqliteSchema.quranWords.surahNumber, surahNumber),
           eq(sqliteSchema.quranWords.ayahNumber, ayahNumber),
         )).orderBy(asc(sqliteSchema.quranWords.wordIndex)).all();
-      return { ayah, surah, words };
+      return { ayah, surah, words, source };
     },
     searchWords(searchText: string, limit: number) {
       const matches = db.select({
