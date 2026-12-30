@@ -17,6 +17,7 @@ export default async function OntologyGovernancePage({ params }: Props) {
     id: edge.id, relationTypeLabel: edge.relationTypeLabel,
     subjectConceptId: edge.subjectConceptId, objectConceptId: edge.objectConceptId,
     reviewStatus: edge.reviewStatus,
+    evidenceTitles: getOntologyGovernanceService().listRelationEvidence(id, edge.id).map((item) => item.evidence.title),
   }));
   return <GovernanceWorkspace ontologyId={ontology.id} initialEvidence={evidence} relations={relations} initialAudit={audit} />;
 }
