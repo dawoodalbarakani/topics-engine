@@ -91,6 +91,7 @@ export function createOntologyService(repository: OntologyRepository) {
     },
 
     getGraph(ontologyId: string) {
+      requireOntology(ontologyId);
       const concepts = repository.listConcepts(ontologyId);
       const relationTypes = repository.listRelationTypes(ontologyId);
       const relations = repository.listRelations(ontologyId);
