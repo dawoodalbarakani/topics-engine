@@ -17,7 +17,7 @@ describe("Quran dataset importer", () => {
 
   it("parses official surah metadata", () => {
     const xml = '<quran><suras><sura index="1" ayas="7" name="الفاتحة" tname="Al-Faatiha" ename="The Opening" type="Meccan" order="5" /></suras></quran>';
-    expect(parseSurahMetadata(xml)[0]).toMatchObject({
+    expect(parseSurahMetadata(xml, 1)[0]).toMatchObject({
       surahNumber: 1, ayahCount: 7, nameArabic: "الفاتحة", revelationType: "Meccan",
     });
   });
@@ -32,8 +32,8 @@ describe("Quran dataset importer", () => {
       transliteration: "Al-Faatiha", nameEnglish: "The Opening",
       revelationType: "Meccan", revelationOrder: 5,
     }];
-    expect(validateQuranDataset(verses, surahs)).toBe(true);
-    expect(() => validateQuranDataset(verses, [{ ...surahs[0], ayahCount: 7 }])).toThrow("mismatch");
+    expect(validateQuranDataset(verses, surahs, { expectedAyahs: 2, expectedSurahs: 1 })).toBe(true);
+    expect(() => validateQuranDataset(verses, [{ ...surahs[0], ayahCount: 7 }], { expectedAyahs: 2, expectedSurahs: 1 })).toThrow("mismatch");
   });
 
   it("keeps search normalization separate from canonical text", () => {
