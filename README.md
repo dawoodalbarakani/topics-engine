@@ -16,7 +16,7 @@ SQLite is the sole supported database in development, testing, and production. P
 
 The engine imports the supplied Uthmani verse and word JSON datasets into SQLite, preserving full ayah text and ordered word tokens. Topic-to-ayah links are normalized so topic pages display the complete verse rather than only a numeric reference. See [Quran Data Model](docs/quran-data-model.md).
 
-Import the supplied files with `pnpm quran:import -- data/import/uthmani.json "data/import/uthmani(1).json"` after `pnpm db:migrate`.
+Import the supplied files with `pnpm quran:import -- data/import/uthmani.json "data/import/uthmani(1).json"` after `pnpm db:migrate`. To migrate the original topics database, run `pnpm topics:import-legacy -- /path/to/topics.db`, then `pnpm topics:link-ayahs -- /path/to/topics.db` to materialize the original topic-to-ayah references.
 
 ## Core domain
 
