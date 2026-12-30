@@ -30,6 +30,12 @@ export function createQuranService(db: ReturnType<typeof createSqliteDatabase>) 
       const count = Math.max(1, Math.min(100, Math.trunc(limit)));
       return repository.listRepeatedNgrams(size, count);
     },
+    analyzeSequence(query: string, limit = 100) {
+      const normalized = normalizeQuranSearchText(query);
+      const tokens = normalized.split(/\\s+/u).filter(Boolean).slice(0, 6);
+      if (!tokens.length) return { query: normalized, tokens, totalOccurrences: 0, surahDistribution: [], occurrences: [] };
+      return { query: normalized, tokens, ...repository.analyzeSequence(tokens, Math.max(1, Math.min(limit, 100))) };
+    },
     listAyahsForTopic(topicId: string) {
       return repository.listAyahsForTopic(topicId);
     },
