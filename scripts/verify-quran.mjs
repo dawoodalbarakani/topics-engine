@@ -20,6 +20,7 @@ try {
         SELECT COUNT(*) FROM quran_ayahs a WHERE a.surah_number = s.surah_number
       )
     `).get().count,
+    missingPatternKeys: db.prepare("SELECT COUNT(*) AS count FROM quran_words WHERE pattern_text = \"\"").get().count,
     markerTokensStoredAsWords: db.prepare(
       "SELECT COUNT(*) AS count FROM quran_words WHERE search_text GLOB '[٠-٩]*' AND search_text NOT GLOB '*[^٠-٩]*'",
     ).get().count,
@@ -32,7 +33,7 @@ try {
   };
 
   const passed = result.surahs === 114 && result.ayahs === 6236 &&
-    result.words === 77432 && result.foreignKeyViolations === 0 &&
+    result.words === 77432 && result.missingPatternKeys === 0 && result.foreignKeyViolations === 0 &&
     result.ayahCountMismatches === 0 && result.markerTokensStoredAsWords === 0 &&
     result.patternOccurrenceMismatches === 0;
   process.stdout.write(`Quran database verification: ${JSON.stringify({ passed, ...result })}\n`);
