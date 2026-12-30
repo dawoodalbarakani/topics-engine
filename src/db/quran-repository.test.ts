@@ -92,4 +92,61 @@ describe("SQLite Quran repository", () => {
       db.$client.close();
     }
   });
+
+
+  it("builds corpus overview, ranked word frequencies, and surah opening/closing profiles", () => {
+    const directory = mkdtempSync(join(tmpdir(), "topics-quran-analytics-"));
+    directories.push(directory);
+    const db = createSqliteDatabase(join(directory, "topics.db"));
+    try {
+      db.insert(sqliteSchema.quranSources).values({
+        id: "analytics-source", name: "Analytics fixture", version: "1",
+        license: "test", sourceUrl: "local-test",
+        attributionNotice: "test fixture", contentSha256: "test",
+        importedAt: new Date().toISOString(),
+      }).run();
+      db.insert(sqliteSchema.quranSurahs).values([
+        { surahNumber: 1, nameArabic: "الفاتحة", transliteration: "Al-Fatiha", nameEnglish: "The Opening", revelationType: "Meccan", revelationOrder: 5, ayahCount: 2 },
+        { surahNumber: 2, nameArabic: "البقرة", transliteration: "Al-Baqara", nameEnglish: "The Cow", revelationType: "Medinan", revelationOrder: 87, ayahCount: 1 },
+      ]).run();
+      db.insert(sqliteSchema.quranAyahs).values([
+        { globalIndex: 1, surahNumber: 1, ayahNumber: 1, textUthmani: "بِسْمِ اللَّهِ", sourceId: "analytics-source" },
+        { globalIndex: 2, surahNumber: 1, ayahNumber: 2, textUthmani: "الرَّحْمَٰنِ الرَّحِيمِ", sourceId: "analytics-source" },
+        { globalIndex: 3, surahNumber: 2, ayahNumber: 1, textUthmani: "بِسْمِ الرَّحْمَٰنِ", sourceId: "analytics-source" },
+      ]).run();
+      db.insert(sqliteSchema.quranWords).values([
+        { surahNumber: 1, ayahNumber: 1, wordIndex: 1, textUthmani: "بِسْمِ", searchText: "بسم", patternText: "بسم", sourceWordId: 1, sourceLocation: "1:1:1", sourceId: "analytics-source" },
+        { surahNumber: 1, ayahNumber: 1, wordIndex: 2, textUthmani: "اللَّهِ", searchText: "الله", patternText: "الله", sourceWordId: 2, sourceLocation: "1:1:2", sourceId: "analytics-source" },
+        { surahNumber: 1, ayahNumber: 2, wordIndex: 1, textUthmani: "الرَّحْمَٰنِ", searchText: "الرحمن", patternText: "الرحمن", sourceWordId: 3, sourceLocation: "1:2:1", sourceId: "analytics-source" },
+        { surahNumber: 1, ayahNumber: 2, wordIndex: 2, textUthmani: "الرَّحِيمِ", searchText: "الرحيم", patternText: "الرحيم", sourceWordId: 4, sourceLocation: "1:2:2", sourceId: "analytics-source" },
+        { surahNumber: 2, ayahNumber: 1, wordIndex: 1, textUthmani: "بِسْمِ", searchText: "بسم", patternText: "بسم", sourceWordId: 5, sourceLocation: "2:1:1", sourceId: "analytics-source" },
+        { surahNumber: 2, ayahNumber: 1, wordIndex: 2, textUthmani: "الرَّحْمَٰنِ", searchText: "الرحمن", patternText: "الرحمن", sourceWordId: 6, sourceLocation: "2:1:2", sourceId: "analytics-source" },
+      ]).run();
+
+      const repository = createSqliteQuranRepository(db);
+      expect(repository.getCorpusOverview()).toMatchObject({
+        surahCount: 2, ayahCount: 3, wordCount: 6, distinctWordForms: 4,
+      });
+      expect(repository.listFrequentWords(10)[0]).toMatchObject({
+        patternText: "بسم", occurrences: 2, surahCount: 2,
+      });
+      expect(repository.listSurahProfiles()).toMatchObject([
+        {
+          surahNumber: 1, ayahCount: 2, wordCount: 4,
+          openingAyahText: "بِسْمِ اللَّهِ",
+          closingAyahText: "الرَّحْمَٰنِ الرَّحِيمِ",
+          firstWord: "بِسْمِ", lastWord: "الرَّحِيمِ",
+        },
+        {
+          surahNumber: 2, ayahCount: 1, wordCount: 2,
+          openingAyahText: "بِسْمِ الرَّحْمَٰنِ",
+          closingAyahText: "بِسْمِ الرَّحْمَٰنِ",
+          firstWord: "بِسْمِ", lastWord: "الرَّحْمَٰنِ",
+        },
+      ]);
+    } finally {
+      db.$client.close();
+    }
+  });
+
 });
