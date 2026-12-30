@@ -1,17 +1,20 @@
 import { createTopicService } from "../application/topic-service";
 import { createTaxonomyService } from "../application/taxonomy-service";
 import { createOntologyService } from "../application/ontology-service";
+import { createOntologyGovernanceService } from "../application/ontology-governance-service";
 import { createQuranService } from "../application/quran-service";
 import { createSqliteDatabase } from "./client";
 import { createSqliteTopicRepository } from "./topic-repository";
 import { createSqliteTaxonomyRepository } from "./taxonomy-repository";
 import { createSqliteOntologyRepository } from "./ontology-repository";
+import { createSqliteOntologyGovernanceRepository } from "./ontology-governance-repository";
 
 const runtime = globalThis as typeof globalThis & {
   topicsDatabase?: ReturnType<typeof createSqliteDatabase>;
   topicsService?: ReturnType<typeof createTopicService>;
   taxonomyService?: ReturnType<typeof createTaxonomyService>;
   ontologyService?: ReturnType<typeof createOntologyService>;
+  ontologyGovernanceService?: ReturnType<typeof createOntologyGovernanceService>;
   quranService?: ReturnType<typeof createQuranService>;
 };
 
@@ -39,6 +42,13 @@ export function getOntologyService() {
     runtime.ontologyService = createOntologyService(createSqliteOntologyRepository(getDatabase()));
   }
   return runtime.ontologyService;
+}
+
+export function getOntologyGovernanceService() {
+  if (!runtime.ontologyGovernanceService) {
+    runtime.ontologyGovernanceService = createOntologyGovernanceService(createSqliteOntologyGovernanceRepository(getDatabase()));
+  }
+  return runtime.ontologyGovernanceService;
 }
 
 export function getQuranService() {
