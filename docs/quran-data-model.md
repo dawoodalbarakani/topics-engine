@@ -98,3 +98,15 @@ The uploaded ayah-text and word-token JSON files are treated as separate source 
 Validation of the supplied files found 114 surahs, 6,236 ayahs, 83,668 word-source records, 6,236 terminal ayah-number markers, and 77,432 actual word tokens. All word locations resolve to a known ayah, all marker values match their ayah numbers, and word positions are continuous within each ayah.
 
 The supplied legacy topics database contains 2,512 topics and 30,687 topic-to-ayah references across 5,804 distinct ayahs. All 30,687 references resolve to ayahs in the supplied Quran text, with no duplicate topic/ayah pairs or invalid reference strings. These are source-file validation counts; the live application database is populated only after the import pipeline is run.
+
+## Statistical corpus analytics
+
+The Arabic dashboard is available at `/quran/analytics`, with a JSON endpoint at `GET /api/quran/analytics?limit=30` (limit: 1–100).
+
+The analytics are derived from the imported SQLite records without adding annotation tables:
+
+- Corpus overview: surah, ayah, and word counts; distinct conservative word-form keys; topic-to-ayah links; linked topics; and indexed repeated patterns.
+- Frequent surface forms: grouped by `pattern_text`, with a representative original Uthmani token, occurrence count, and number of surahs containing the form.
+- Surah profiles: actual first and last ayah text, first and last indexed word, stored revelation type/order, and imported ayah/word counts.
+
+The representative token is only an example of a group, not a canonical lemma. Grouping by `pattern_text` removes diacritics and tatweel while preserving the orthographic distinctions documented above. These reports do not infer roots, lemmas, morphology, syntax, thematic meaning, or tafsir. The stored revelation order is surfaced as source metadata and should not be treated as a claim about chronology beyond that metadata's provenance.
