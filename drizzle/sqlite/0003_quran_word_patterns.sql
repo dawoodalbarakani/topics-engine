@@ -1,4 +1,4 @@
-CREATE TABLE quran_word_ngrams (
+CREATE TABLE IF NOT EXISTS quran_word_ngrams (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   gram_size INTEGER NOT NULL CHECK(gram_size BETWEEN 2 AND 5),
   normalized_sequence TEXT NOT NULL,
@@ -7,10 +7,10 @@ CREATE TABLE quran_word_ngrams (
   UNIQUE(gram_size, normalized_sequence)
 );
 
-CREATE INDEX quran_word_ngrams_frequency_idx
+CREATE INDEX IF NOT EXISTS quran_word_ngrams_frequency_idx
   ON quran_word_ngrams(gram_size, occurrence_count DESC);
 
-CREATE TABLE quran_word_ngram_occurrences (
+CREATE TABLE IF NOT EXISTS quran_word_ngram_occurrences (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   ngram_id INTEGER NOT NULL REFERENCES quran_word_ngrams(id) ON DELETE CASCADE,
   surah_number INTEGER NOT NULL,
@@ -23,7 +23,7 @@ CREATE TABLE quran_word_ngram_occurrences (
   CHECK(start_word_index > 0 AND end_word_index >= start_word_index)
 );
 
-CREATE INDEX quran_word_ngram_occurrences_verse_idx
+CREATE INDEX IF NOT EXISTS quran_word_ngram_occurrences_verse_idx
   ON quran_word_ngram_occurrences(surah_number, ayah_number, start_word_index);
-CREATE INDEX quran_word_ngram_occurrences_ngram_idx
+CREATE INDEX IF NOT EXISTS quran_word_ngram_occurrences_ngram_idx
   ON quran_word_ngram_occurrences(ngram_id);
