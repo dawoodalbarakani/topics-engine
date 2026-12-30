@@ -78,3 +78,14 @@ To migrate the original topics.db, run topics:import-legacy with its path, then 
 ## Linguistic annotation source
 
 The Quranic Arabic Corpus provides morphological, syntactic, and semantic annotations, but its download has separate GNU license and attribution terms. It is not silently mixed into the supplied text tables. A future morphology integration must preserve its provenance and license boundaries.
+
+
+## Unified import workflow
+
+The repository includes a single import command for the original topics database and the Quran corpus:
+
+    pnpm topics:quran:import -- /path/to/topics.db data/import/uthmani.json "data/import/uthmani(1).json"
+
+The pipeline applies SQLite migrations, preserves the original topic IDs and complete source rows, imports 6,236 canonical ayahs and 77,432 word tokens, builds repeated 2–5 word sequences, links valid topic references, and runs database verification. Set SQLITE_DATABASE_PATH to choose the destination SQLite database.
+
+Each word stores two derived keys. search_text is optimized for retrieval and may normalize common orthographic variants. pattern_text removes diacritics and tatweel only, preserving hamza, ta marbuta, and alif maqsurah distinctions for sequence analysis. Neither key replaces the exact source token or canonical ayah text.
