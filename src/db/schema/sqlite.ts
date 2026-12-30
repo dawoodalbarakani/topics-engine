@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, foreignKey, integer, sqliteTable, text, real, uniqueIndex, index } from "drizzle-orm/sqlite-core";
+import { check, foreignKey, integer, primaryKey, sqliteTable, text, real, uniqueIndex, index } from "drizzle-orm/sqlite-core";
 
 export const topics = sqliteTable(
   "topics",
@@ -205,7 +205,89 @@ export const ontologyRelations = sqliteTable(
   ],
 );
 
+
+export const quranSources = sqliteTable("quran_sources", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  version: text("version").notNull(),
+  license: text("license").notNull(),
+  sourceUrl: text("source_url").notNull(),
+  attributionNotice: text("attribution_notice").notNull(),
+  contentSha256: text("content_sha256").notNull(),
+  importedAt: text("imported_at").notNull(),
+});
+
+export const quranSurahs = sqliteTable("quran_surahs", {
+  surahNumber: integer("surah_number").primaryKey(),
+  nameArabic: text("name_arabic").notNull(),
+  transliteration: text("transliteration").notNull(),
+  nameEnglish: text("name_english").notNull(),
+  revelationType: text("revelation_type", { enum: ["Meccan", "Medinan"] }).notNull(),
+  revelationOrder: integer("revelation_order").notNull(),
+  ayahCount: integer("ayah_count").notNull(),
+});
+
+export const quranAyahs = sqliteTable(
+  "quran_ayahs",
+  {
+    globalIndex: integer("global_index").primaryKey(),
+    surahNumber: integer("surah_number").notNull().references(() => quranSurahs.surahNumber, { onDelete: "restrict" }),
+    ayahNumber: integer("ayah_number").notNull(),
+    textUthmani: text("text_uthmani").notNull(),
+    sourceId: text("source_id").notNull().references(() => quranSources.id, { onDelete: "restrict" }),
+  },
+  (table) => [
+    uniqueIndex("quran_ayahs_identity_unique").on(table.surahNumber, table.ayahNumber),
+    index("quran_ayahs_surah_order_idx").on(table.surahNumber, table.ayahNumber),
+  ],
+);
+
+export const quranWords = sqliteTable(
+  "quran_words",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    surahNumber: integer("surah_number").notNull(),
+    ayahNumber: integer("ayah_number").notNull(),
+    wordIndex: integer("word_index").notNull(),
+    textUthmani: text("text_uthmani").notNull(),
+    searchText: text("search_text").notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.surahNumber, table.ayahNumber],
+      foreignColumns: [quranAyahs.surahNumber, quranAyahs.ayahNumber],
+      name: "quran_words_ayah_fk",
+    }),
+    uniqueIndex("quran_words_position_unique").on(table.surahNumber, table.ayahNumber, table.wordIndex),
+    index("quran_words_verse_idx").on(table.surahNumber, table.ayahNumber, table.wordIndex),
+    index("quran_words_search_idx").on(table.searchText),
+  ],
+);
+
+export const topicAyahs = sqliteTable(
+  "topic_ayahs",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    topicId: text("topic_id").notNull().references(() => topics.id, { onDelete: "restrict" }),
+    surahNumber: integer("surah_number").notNull(),
+    ayahNumber: integer("ayah_number").notNull(),
+    sourceReference: text("source_reference"),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.surahNumber, table.ayahNumber],
+      foreignColumns: [quranAyahs.surahNumber, quranAyahs.ayahNumber],
+      name: "topic_ayahs_ayah_fk",
+    }),
+    uniqueIndex("topic_ayahs_identity_unique").on(table.topicId, table.surahNumber, table.ayahNumber),
+    index("topic_ayahs_topic_idx").on(table.topicId),
+    index("topic_ayahs_ayah_idx").on(table.surahNumber, table.ayahNumber),
+  ],
+);
+
 export const sqliteSchema = {
   topics, topicNames, topicAliases, taxonomies, taxonomyNodes, taxonomyNodeTopics,
   ontologies, ontologyConcepts, ontologyRelationTypes, ontologyRelations,
+  quranSources, quranSurahs, quranAyahs, quranWords, topicAyahs,
 };
