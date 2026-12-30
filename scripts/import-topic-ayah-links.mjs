@@ -64,12 +64,12 @@ try {
   });
 
   const result = importLinks();
-  process.stdout.write(`Topic-ayah link import: ${JSON.stringify(result)}\\n`);
+  process.stdout.write(`Topic-ayah link import: ${JSON.stringify(result)}\n`);
   if (result.missingTopics || result.missingAyahs || result.invalidReferences) {
-    process.stderr.write("Some legacy references were not linked; review the counts before treating the import as complete.\\n");
+    process.stderr.write("Some legacy references were not linked; review the counts before treating the import as complete.\n");
   }
 } catch (error) {
-  process.stderr.write(`Topic-ayah link import failed: ${error instanceof Error ? error.message : String(error)}\\n`);
+  process.stderr.write(`Topic-ayah link import failed: ${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
 } finally {
   source.close();
