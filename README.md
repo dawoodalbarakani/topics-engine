@@ -12,6 +12,12 @@ A standalone, general-purpose Topics Engine for managing topic identity, multili
 
 SQLite is the sole supported database in development, testing, and production. PostgreSQL and other database engines are intentionally out of scope.
 
+## Quran text and word data
+
+The engine can import the verified Uthmani Quran text from Tanzil into SQLite, preserving each full ayah and ordered surface-word tokens. Topic-to-ayah links are normalized so topic pages can display the complete verse rather than only a numeric reference. See [Quran Data Model](docs/quran-data-model.md).
+
+Import the source dataset with `pnpm quran:import` after `pnpm db:migrate`.
+
 ## Core domain
 
 The core domain provides stable topic identity, multilingual names, typed aliases, and a guarded lifecycle. See [Domain Model](docs/domain-model.md), [Architecture](docs/architecture.md), and [Application API](docs/application-api.md).
