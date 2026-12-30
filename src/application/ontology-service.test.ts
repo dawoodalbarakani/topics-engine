@@ -19,6 +19,7 @@ function memoryRepository(): OntologyRepository {
     findRelationType(id) { return types.get(id) ?? null; },
     listRelationTypes(id) { return [...types.values()].filter(v => v.ontologyId === id); },
     createRelation(v) { relations.set(v.id, v); },
+    listRelations(id) { return [...relations.values()].filter(v => v.ontologyId === id); },
     listRelationsForConcept(id, conceptId) {
       return [...relations.values()].filter(v => v.ontologyId === id &&
         (v.subjectConceptId === conceptId || v.objectConceptId === conceptId));
