@@ -122,3 +122,16 @@ The analytics service also ranks surah pairs by overlap between their distinct `
 - Only pairs sharing at least two distinct forms are returned; the dashboard shows the top 30 pairs.
 
 The result includes up to 12 alphabetically selected shared normalized keys per pair so the score is inspectable without returning an unbounded evidence payload. These keys are orthographic matching keys, not lemmas or roots. This baseline is intentionally descriptive: common function words can influence overlap, and no semantic, thematic, or causal relationship is inferred. A future weighted comparison should be separately specified and evaluated rather than silently changing this metric.
+
+
+## Topic distribution and relationship analytics
+
+The Quran analytics dashboard also reports topic-to-surah coverage and overlap between topics using the existing `topic_ayahs` records; no inferred topic links are written back to the database.
+
+- Topic coverage groups recorded links by topic and surah and reports the number of linked ayahs. The dashboard prioritizes the 30 topics with the most recorded links (the API accepts a limit from 1 to 100).
+- A link is classified as **imported** when `topic_ayahs.source_reference` is present, and **curated** when that field is null. These classes are reported separately and are never silently merged.
+- Topic overlap compares two topics' ayah sets within the same link-source class. It reports the intersection size, union size, and Jaccard coefficient (`sharedAyahCount / unionAyahCount`). Pairs with at least one shared ayah are included.
+- Each overlap result includes up to three shared ayahs, displaying the canonical full text from `quran_ayahs.text_uthmani`, the surah/ayah location, and the stored source reference when present.
+- The JSON endpoint is `GET /api/quran/relationships?limit=30`; the limit must be an integer from 1 to 100.
+
+These are relationships between recorded topic-to-ayah assignments, not automatic semantic relationships between topic labels. Lexical similarity, co-occurrence, or shared references must not be presented as proof of equivalence, synonymy, causation, or tafsir. Imported source references remain provenance evidence; manually curated links are explicitly distinguished.
