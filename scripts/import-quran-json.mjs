@@ -3,12 +3,21 @@ import { readFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import Database from "better-sqlite3";
 import { runMigrations } from "./migrate.mjs";
-import { normalizeQuranSearchText } from "../src/domain/quran";
 
 const SURAH_METADATA_PATH = resolve("data/quran/surahs.json");
 const VERSE_SOURCE_ID = "user-uthmani-ayah-json";
 const WORD_SOURCE_ID = "user-uthmani-word-json";
 const METADATA_SOURCE_ID = "tanzil-surah-metadata";
+
+function normalizeSearch(value) {
+  return value.normalize("NFKC")
+    .replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]/gu, "")
+    .replace(/\\u0640/gu, "")
+    .replace(/[أإآٱ]/gu, "ا")
+    .replace(/ى/gu, "ي")
+    .replace(/ة/gu, "ه")
+    .trim();
+}
 
 function arabicDigitsToNumber(value) {
   const digits = "٠١٢٣٤٥٦٧٨٩";
@@ -109,7 +118,7 @@ export function parseWordRecords(raw, verses, {
         ayahNumber: verse.ayahNumber,
         wordIndex: word.wordIndex,
         textUthmani: word.textUthmani,
-        searchText: normalizeQuranSearchText(word.textUthmani),
+        searchText: normalizeSearch(word.textUthmani),
         sourceWordId: word.sourceWordId,
         sourceLocation: word.sourceLocation,
       });
