@@ -182,10 +182,10 @@ export async function importQuran({
 if (process.argv[1] && process.argv[1].endsWith("import-quran.mjs")) {
   importQuran().then((result) => {
     process.stdout.write(
-      `Quran import complete: ${result.surahCount} surahs, ${result.ayahCount} ayahs, ${result.wordCount} surface words. SHA-256: ${result.contentSha256}\\n`,
+      `Quran import complete: ${result.surahCount} surahs, ${result.ayahCount} ayahs, ${result.wordCount} surface words. SHA-256: ${result.contentSha256}\n`,
     );
   }).catch((error) => {
-    process.stderr.write(`Quran import failed: ${error instanceof Error ? error.message : String(error)}\\n`);
+    process.stderr.write(`Quran import failed: ${error instanceof Error ? error.message : String(error)}\n`);
     process.exitCode = 1;
   });
 }
