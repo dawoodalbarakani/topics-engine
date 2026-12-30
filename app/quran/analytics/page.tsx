@@ -6,7 +6,7 @@ import { getQuranService } from "@/src/db/runtime";
 const number = (value: number) => new Intl.NumberFormat("ar").format(value);
 
 export default function QuranAnalyticsPage() {
-  const { overview, frequentWords, surahs, lexicalSimilarities } = getQuranService().analytics(30);
+  const { overview, frequentWords, surahs, lexicalSimilarities, topicSurahCoverage, topicOverlaps } = getQuranService().analytics(30);
   const hasCorpus = overview.ayahCount > 0 && overview.wordCount > 0;
 
   return (
