@@ -198,6 +198,134 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
         sharedForms: number; sharedFormKeys: string; unionForms: number; jaccardSimilarity: number;
       }>;
     },
+
+    listTopicSurahCoverage(limit: number) {
+      return db.$client.prepare(`
+        WITH ranked_topics AS (
+          SELECT topic_id, COUNT(*) AS total_links
+          FROM topic_ayahs
+          GROUP BY topic_id
+          ORDER BY total_links DESC, topic_id ASC
+          LIMIT ?
+        )
+        SELECT
+          t.id AS topicId,
+          COALESCE(
+            (SELECT n.value FROM topic_names n
+              WHERE n.topic_id = t.id AND n.language = 'ar' AND n.preferred = 1 LIMIT 1),
+            (SELECT n.value FROM topic_names n
+              WHERE n.topic_id = t.id AND n.preferred = 1
+              ORDER BY n.language ASC LIMIT 1),
+            t.id
+          ) AS topicName,
+          t.status AS topicStatus,
+          s.surah_number AS surahNumber,
+          s.name_arabic AS surahName,
+          COUNT(*) AS linkedAyahCount,
+          CASE WHEN ta.source_reference IS NULL THEN 'curated' ELSE 'imported' END AS source
+        FROM ranked_topics ranked
+        INNER JOIN topics t ON t.id = ranked.topic_id
+        INNER JOIN topic_ayahs ta ON ta.topic_id = t.id
+        INNER JOIN quran_surahs s ON s.surah_number = ta.surah_number
+        GROUP BY t.id, t.status, s.surah_number, s.name_arabic, source
+        ORDER BY ranked.total_links DESC, t.id ASC, s.surah_number ASC, source ASC
+      `).all(limit) as Array<{
+        topicId: string; topicName: string; topicStatus: string;
+        surahNumber: number; surahName: string; linkedAyahCount: number;
+        source: "imported" | "curated";
+      }>;
+    },
+    listTopicOverlaps(limit: number) {
+      return db.$client.prepare(`
+        WITH links AS (
+          SELECT topic_id, surah_number, ayah_number,
+            CASE WHEN source_reference IS NULL THEN 'curated' ELSE 'imported' END AS source
+          FROM topic_ayahs
+        ),
+        topic_counts AS (
+          SELECT topic_id, source, COUNT(*) AS ayah_count
+          FROM links
+          GROUP BY topic_id, source
+        ),
+        shared AS (
+          SELECT
+            first.topic_id AS first_topic_id,
+            second.topic_id AS second_topic_id,
+            first.source AS source,
+            COUNT(*) AS shared_ayah_count
+          FROM links first
+          INNER JOIN links second
+            ON second.surah_number = first.surah_number
+            AND second.ayah_number = first.ayah_number
+            AND second.source = first.source
+            AND second.topic_id > first.topic_id
+          GROUP BY first.topic_id, second.topic_id, first.source
+        )
+        SELECT
+          shared.first_topic_id AS firstTopicId,
+          COALESCE(
+            (SELECT n.value FROM topic_names n WHERE n.topic_id = shared.first_topic_id
+              AND n.language = 'ar' AND n.preferred = 1 LIMIT 1),
+            (SELECT n.value FROM topic_names n WHERE n.topic_id = shared.first_topic_id
+              AND n.preferred = 1 ORDER BY n.language ASC LIMIT 1),
+            shared.first_topic_id
+          ) AS firstTopicName,
+          shared.second_topic_id AS secondTopicId,
+          COALESCE(
+            (SELECT n.value FROM topic_names n WHERE n.topic_id = shared.second_topic_id
+              AND n.language = 'ar' AND n.preferred = 1 LIMIT 1),
+            (SELECT n.value FROM topic_names n WHERE n.topic_id = shared.second_topic_id
+              AND n.preferred = 1 ORDER BY n.language ASC LIMIT 1),
+            shared.second_topic_id
+          ) AS secondTopicName,
+          shared.source AS source,
+          shared.shared_ayah_count AS sharedAyahCount,
+          first_count.ayah_count + second_count.ayah_count - shared.shared_ayah_count AS unionAyahCount,
+          CAST(shared.shared_ayah_count AS REAL) /
+            (first_count.ayah_count + second_count.ayah_count - shared.shared_ayah_count) AS jaccardSimilarity
+        FROM shared
+        INNER JOIN topic_counts first_count
+          ON first_count.topic_id = shared.first_topic_id AND first_count.source = shared.source
+        INNER JOIN topic_counts second_count
+          ON second_count.topic_id = shared.second_topic_id AND second_count.source = shared.source
+        WHERE shared.shared_ayah_count >= 1
+        ORDER BY jaccardSimilarity DESC, shared.shared_ayah_count DESC,
+          shared.first_topic_id ASC, shared.second_topic_id ASC, shared.source ASC
+        LIMIT ?
+      `).all(limit) as Array<{
+        firstTopicId: string; firstTopicName: string;
+        secondTopicId: string; secondTopicName: string;
+        source: "imported" | "curated"; sharedAyahCount: number;
+        unionAyahCount: number; jaccardSimilarity: number;
+      }>;
+    },
+    listTopicOverlapEvidence(firstTopicId: string, secondTopicId: string, source: "imported" | "curated", limit: number) {
+      return db.$client.prepare(`
+        SELECT
+          a.surah_number AS surahNumber,
+          s.name_arabic AS surahName,
+          a.ayah_number AS ayahNumber,
+          a.text_uthmani AS ayahText,
+          first_link.source_reference AS sourceReference
+        FROM topic_ayahs first_link
+        INNER JOIN topic_ayahs second_link
+          ON second_link.surah_number = first_link.surah_number
+          AND second_link.ayah_number = first_link.ayah_number
+          AND second_link.topic_id = ?
+          AND (CASE WHEN second_link.source_reference IS NULL THEN 'curated' ELSE 'imported' END) = ?
+        INNER JOIN quran_ayahs a
+          ON a.surah_number = first_link.surah_number
+          AND a.ayah_number = first_link.ayah_number
+        INNER JOIN quran_surahs s ON s.surah_number = a.surah_number
+        WHERE first_link.topic_id = ?
+          AND (CASE WHEN first_link.source_reference IS NULL THEN 'curated' ELSE 'imported' END) = ?
+        ORDER BY a.global_index ASC
+        LIMIT ?
+      `).all(secondTopicId, source, firstTopicId, source, limit) as Array<{
+        surahNumber: number; surahName: string; ayahNumber: number;
+        ayahText: string; sourceReference: string | null;
+      }>;
+    },
     wordFrequency(searchText: string) {
       const rows = db.select({
         surahNumber: sqliteSchema.quranWords.surahNumber,
