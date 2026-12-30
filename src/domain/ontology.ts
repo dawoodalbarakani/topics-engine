@@ -37,6 +37,8 @@ export interface OntologyRelationType {
   updatedAt: Date;
 }
 
+export type OntologyRelationReviewStatus = "proposed" | "approved" | "rejected" | "deprecated";
+
 export interface OntologyRelation {
   id: string;
   ontologyId: string;
@@ -45,6 +47,7 @@ export interface OntologyRelation {
   objectConceptId: string;
   confidence: number | null;
   provenance: string | null;
+  reviewStatus: OntologyRelationReviewStatus;
   createdAt: Date;
 }
 
@@ -123,7 +126,7 @@ export function createOntologyRelationType(input: {
 export function createOntologyRelation(input: {
   id: string; ontologyId: string; relationType: OntologyRelationType;
   subjectConceptId: string; objectConceptId: string; confidence?: number | null;
-  provenance?: string | null; now?: Date;
+  provenance?: string | null; reviewStatus?: OntologyRelationReviewStatus; now?: Date;
 }): OntologyRelation {
   const subjectConceptId = requiredText(input.subjectConceptId, "Subject concept ID");
   const objectConceptId = requiredText(input.objectConceptId, "Object concept ID");
@@ -145,6 +148,7 @@ export function createOntologyRelation(input: {
     objectConceptId,
     confidence,
     provenance: input.provenance?.trim() || null,
+    reviewStatus: input.reviewStatus ?? "proposed",
     createdAt: validDate(input.now ?? new Date()),
   };
 }
