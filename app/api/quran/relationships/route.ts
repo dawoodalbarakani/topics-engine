@@ -9,11 +9,5 @@ export async function GET(request: Request) {
       error: { code: "VALIDATION_ERROR", message: "limit must be an integer from 1 to 100" },
     }, { status: 400 });
   }
-  const analytics = getQuranService().analytics(limit);
-  return NextResponse.json({
-    data: {
-      topicSurahCoverage: analytics.topicSurahCoverage,
-      topicOverlaps: analytics.topicOverlaps,
-    },
-  });
+  return NextResponse.json({ data: getQuranService().relationships(limit) });
 }
