@@ -35,6 +35,7 @@ export function createQuranService(db: ReturnType<typeof createSqliteDatabase>) 
         overview: repository.getCorpusOverview(),
         frequentWords: repository.listFrequentWords(boundedLimit),
         surahs: repository.listSurahProfiles(),
+        lexicalSimilarities: repository.listSurahLexicalSimilarities(30),
       };
     },
     wordFrequency(word: string) {
