@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { createTopic } from "../domain/topic";
 import type { Topic } from "../domain/topic";
 import type { TopicRepository, TopicListOptions } from "../db/topic-repository";
 import { createTopicService, TopicNotFoundError } from "./topic-service";

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const capabilities = [
   ["إدارة الموضوعات", "سجل موحد للموضوعات ومعرّفات مستقرة."],
   ["التصنيفات الهرمية", "إنشاء تصنيفات متعددة ومستقلة."],
@@ -11,7 +13,7 @@ export default function Home() {
   return (
     <main className="shell">
       <header className="topbar">
-        <a className="brand" href="/">Topics Engine</a>
+        <Link className="brand" href="/">Topics Engine</Link>
         <span className="status">نواة مستقلة · قيد التأسيس</span>
       </header>
 

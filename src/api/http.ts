@@ -1,18 +1,18 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
-import { TopicDomainError } from "../domain/topic";
 import { TopicNotFoundError } from "../application/topic-service";
+import { TopicDomainError } from "../domain/topic";
 
 export function jsonError(error: unknown) {
   if (error instanceof TopicNotFoundError) {
     return NextResponse.json({ error: { code: "TOPIC_NOT_FOUND", message: error.message } }, { status: 404 });
   }
-  if (error instanceof TopicDomainError || error instanceof ZodError) {
+  if (error instanceof TopicDomainError || error instanceof ZodError || error instanceof SyntaxError) {
     return NextResponse.json({
       error: {
         code: "VALIDATION_ERROR",
-        message: error.message,
+        message: error instanceof SyntaxError ? "Request body must contain valid JSON" : error.message,
         details: error instanceof ZodError ? error.flatten() : undefined,
       },
     }, { status: 400 });

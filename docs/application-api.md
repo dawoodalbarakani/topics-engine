@@ -36,7 +36,7 @@ Mutations fail closed with HTTP 503 when the token is not configured and HTTP 40
 
 - Successful create: HTTP 201 with `{ data }`.
 - Successful reads and state changes: HTTP 200.
-- Invalid input or domain transition: HTTP 400.
+- Invalid input, malformed JSON, or invalid domain transition: HTTP 400.
 - Unknown topic ID: HTTP 404.
 - Duplicate identity / database constraint conflict: HTTP 409.
 - Missing server token configuration: HTTP 503.
@@ -46,7 +46,7 @@ List responses include `items` and `pagination` metadata.
 
 ## Persistence
 
-SQLite is the sole supported database engine for all environments. Configure the database file path with `SQLITE_DATABASE_PATH`. No database provider selector or alternative database adapter exists.
+SQLite is the sole supported database engine for all environments. Configure the database file path with `SQLITE_DATABASE_PATH`. The runtime creates the parent directory when needed. No database provider selector or alternative database adapter exists.
 
 ## Verification
 
