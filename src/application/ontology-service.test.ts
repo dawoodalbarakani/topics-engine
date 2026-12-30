@@ -101,6 +101,11 @@ describe("Ontology application service", () => {
       id: "r4", ontologyId: "graph", relationTypeId: "related", subjectConceptId: "b", objectConceptId: "c", reviewStatus: "approved",
     });
 
+    service.createRelation({
+      id: "r5", ontologyId: "graph", relationTypeId: "related",
+      subjectConceptId: "a", objectConceptId: "c",
+    });
+
     const graph = service.getGraph("graph");
     expect(graph.nodes).toHaveLength(3);
     expect(graph.edges).toContainEqual(expect.objectContaining({
@@ -113,6 +118,9 @@ describe("Ontology application service", () => {
     expect(graph.edges).toContainEqual(expect.objectContaining({
       relationTypeId: "part-of", subjectConceptId: "b", objectConceptId: "a",
       inferred: true, inference: "inverse", evidenceRelationIds: ["r3"],
+    }));
+    expect(graph.edges).not.toContainEqual(expect.objectContaining({
+      relationTypeId: "related", subjectConceptId: "c", objectConceptId: "a", inferred: true,
     }));
     expect(graph.edges).toContainEqual(expect.objectContaining({
       relationTypeId: "related", subjectConceptId: "c", objectConceptId: "b",
