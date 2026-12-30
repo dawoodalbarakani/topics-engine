@@ -126,8 +126,12 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
         GROUP BY w0.surah_number
         ORDER BY w0.surah_number
       `).all(...params) as Array<{ surahNumber: number; occurrences: number }>;
+      const matchedWordColumns = target.map((_, index) =>
+        `w${index}.text_uthmani AS matchedWord${index}`,
+      ).join(", ");
       const rows = db.$client.prepare(`
         SELECT
+          ${matchedWordColumns},
           w0.surah_number AS surahNumber,
           w0.ayah_number AS ayahNumber,
           w0.word_index AS startWordIndex,
@@ -144,14 +148,20 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
       `).all(...params, limit) as Array<{
         surahNumber: number; surahName: string; ayahNumber: number;
         globalIndex: number; startWordIndex: number; ayahText: string;
+        [key: string]: unknown;
       }>;
 
       return {
         totalOccurrences: total.total,
         surahDistribution: distribution,
         occurrences: rows.map((row) => ({
-          ...row,
-          matchedWords: target,
+          surahNumber: row.surahNumber,
+          surahName: row.surahName,
+          ayahNumber: row.ayahNumber,
+          globalIndex: row.globalIndex,
+          startWordIndex: row.startWordIndex,
+          ayahText: row.ayahText,
+          matchedWords: target.map((_, index) => String(row[`matchedWord${index}`])),
         })),
       };
     },
