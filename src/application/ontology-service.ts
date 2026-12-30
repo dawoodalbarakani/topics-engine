@@ -111,6 +111,7 @@ export function createOntologyService(repository: OntologyRepository) {
         objectConceptId: string;
         confidence: number | null;
         provenance: string | null;
+        reviewStatus: "proposed" | "approved" | "rejected" | "deprecated";
         createdAt: Date;
         inferred: boolean;
         inference: "inverse" | "symmetric" | "transitive" | null;
@@ -150,6 +151,7 @@ export function createOntologyService(repository: OntologyRepository) {
           objectConceptId,
           confidence: null,
           provenance: null,
+          reviewStatus: "approved",
           createdAt: new Date(0),
           inferred: true,
           inference,
