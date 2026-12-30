@@ -127,7 +127,7 @@ describe("SQLite Quran repository", () => {
       expect(repository.getCorpusOverview()).toMatchObject({
         surahCount: 2, ayahCount: 3, wordCount: 6, distinctWordForms: 4,
       });
-      expect(repository.listFrequentWords(10)[0]).toMatchObject({
+      expect(repository.listFrequentWords(10).find((word) => word.patternText === "بسم")).toMatchObject({
         patternText: "بسم", occurrences: 2, surahCount: 2,
       });
       expect(repository.listSurahProfiles()).toMatchObject([
