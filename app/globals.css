@@ -1,0 +1,88 @@
+:root {
+  color-scheme: dark;
+  --background: #090d16;
+  --surface: #111827;
+  --surface-raised: #151f31;
+  --border: #253248;
+  --text: #edf2fa;
+  --muted: #9aa9bd;
+  --accent: #75a7ff;
+}
+
+* { box-sizing: border-box; }
+
+html, body { min-height: 100%; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(58, 105, 180, .20), transparent 55%),
+    var(--background);
+  color: var(--text);
+  font-family: Arial, Tahoma, sans-serif;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.shell {
+  width: min(1080px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.topbar {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand { font-size: 18px; font-weight: 750; letter-spacing: -.4px; }
+.status, .count { color: var(--muted); font-size: 12px; }
+
+.hero { padding: 100px 0 76px; max-width: 760px; }
+.eyebrow {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+h1 { margin: 18px 0; font-size: clamp(36px, 6vw, 62px); line-height: 1.2; letter-spacing: -1.8px; }
+.intro { max-width: 650px; color: var(--muted); font-size: 17px; line-height: 1.95; }
+
+.section { padding-bottom: 90px; }
+.section-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 22px; }
+.section-heading h2 { margin: 8px 0 0; font-size: 24px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.module {
+  min-height: 155px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(145deg, var(--surface-raised), var(--surface));
+}
+.module-index { color: var(--accent); font-size: 12px; font-variant-numeric: tabular-nums; }
+.module h3 { margin: 20px 0 8px; font-size: 17px; }
+.module p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .hero { padding: 72px 0 54px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .shell { width: min(100% - 28px, 1080px); }
+  .status { font-size: 10px; }
+  .grid { grid-template-columns: 1fr; }
+  .module { min-height: 130px; }
+  .section-heading { align-items: start; gap: 12px; flex-direction: column; }
+}
