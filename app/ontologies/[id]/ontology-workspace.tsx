@@ -134,7 +134,7 @@ export function OntologyWorkspace({ ontologyId, concepts, relationTypes, graph }
           <label className="check-label"><input name="transitive" type="checkbox" /> علاقة انتقالية</label>
           <div className="form-actions"><button className="primary-button" disabled={busy || !token.trim()}>إضافة نوع علاقة</button></div>
         </form>
-        <p className="muted small">لإنشاء زوج عكسي، أنشئ النوع الأول دون تحديد عكس، ثم أنشئ النوع الثاني واربطه بالأول، وبعدها حدّث النوع الأول عبر API ليشير إلى الثاني إذا لزم. لا تُضاف العلاقات العكسية إلى قاعدة البيانات تلقائياً.</p>
+        <p className="muted small">عند اختيار نوع عكسي موجود، سيُستخدم تعريفه عند استنتاج الاتجاه المعاكس أثناء بناء الشبكة. تبقى العلاقة المستنتجة افتراضية ولا تُحفظ كسجل مستقل.</p>
       </section>
 
       <section className="panel">
