@@ -58,7 +58,6 @@ CREATE TABLE ontology_relations (
     REFERENCES ontology_concepts(ontology_id, id) ON DELETE RESTRICT,
   FOREIGN KEY(ontology_id, object_concept_id)
     REFERENCES ontology_concepts(ontology_id, id) ON DELETE RESTRICT,
-  CHECK(subject_concept_id <> object_concept_id)
 );
 
 CREATE INDEX ontology_relations_subject_idx ON ontology_relations(ontology_id, subject_concept_id);
@@ -66,3 +65,21 @@ CREATE INDEX ontology_relations_object_idx ON ontology_relations(ontology_id, ob
 CREATE INDEX ontology_relations_type_idx ON ontology_relations(ontology_id, relation_type_id);
 CREATE UNIQUE INDEX ontology_relations_triple_unique
   ON ontology_relations(ontology_id, relation_type_id, subject_concept_id, object_concept_id);
+
+CREATE TRIGGER ontology_relations_self_insert_guard
+BEFORE INSERT ON ontology_relations
+WHEN NEW.subject_concept_id = NEW.object_concept_id
+ AND (SELECT allow_self_relation FROM ontology_relation_types
+      WHERE id = NEW.relation_type_id AND ontology_id = NEW.ontology_id) = 0
+BEGIN
+  SELECT RAISE(ABORT, 'Self-relations are not allowed for this relation type');
+END;
+
+CREATE TRIGGER ontology_relations_self_update_guard
+BEFORE UPDATE OF subject_concept_id, object_concept_id, relation_type_id ON ontology_relations
+WHEN NEW.subject_concept_id = NEW.object_concept_id
+ AND (SELECT allow_self_relation FROM ontology_relation_types
+      WHERE id = NEW.relation_type_id AND ontology_id = NEW.ontology_id) = 0
+BEGIN
+  SELECT RAISE(ABORT, 'Self-relations are not allowed for this relation type');
+END;
