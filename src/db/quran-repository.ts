@@ -150,7 +150,19 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
             first.surah_number AS first_surah_number,
             second.surah_number AS second_surah_number,
             COUNT(*) AS shared_forms,
-            GROUP_CONCAT(first.pattern_text, '، ') AS shared_form_keys
+            (
+              SELECT GROUP_CONCAT(sample.pattern_text, '، ')
+              FROM (
+                SELECT left_terms.pattern_text
+                FROM surah_terms left_terms
+                INNER JOIN surah_terms right_terms
+                  ON right_terms.pattern_text = left_terms.pattern_text
+                WHERE left_terms.surah_number = first.surah_number
+                  AND right_terms.surah_number = second.surah_number
+                ORDER BY left_terms.pattern_text
+                LIMIT 12
+              ) sample
+            ) AS shared_form_keys
           FROM surah_terms first
           INNER JOIN surah_terms second
             ON second.pattern_text = first.pattern_text
