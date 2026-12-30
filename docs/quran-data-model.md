@@ -28,6 +28,8 @@ This metadata supplies Arabic and English surah names, transliteration, revelati
 - quran_ayahs: 6,236 full Uthmani ayahs in Mushaf order. text_uthmani is stored exactly as provided by the verse JSON.
 - quran_words: 77,432 source word tokens, with source ID, source location, word position, exact token text, and a separate normalized search key.
 - topic_ayahs: normalized many-to-many links between existing topic IDs and ayahs. The original source_reference can retain the imported surah:ayah reference.
+- quran_word_ngrams and quran_word_ngram_occurrences: repeated contiguous sequences of two to five word tokens, with occurrence counts and exact ayah/word positions. Sequences never cross an ayah boundary.
+- legacy_topic_records: the complete original topic row as JSON, preserving legacy columns such as parent IDs, related topics, and original ayah reference strings during migration.
 
 **Important:** the verse JSON and word JSON are independent source representations. Their orthographic details are not byte-for-byte identical in every verse. Never rebuild or overwrite the canonical verse text by joining word tokens. Display the full verse from quran_ayahs.text_uthmani; use quran_words for word-level navigation, indexing, and analysis.
 
@@ -35,7 +37,7 @@ The word records are surface tokens, not morphological segmentation. Prefixes an
 
 ## Quranic sequence and pattern analysis
 
-Every ayah has a canonical global order. Every word token has a stable source ID and position within its ayah. This supports reproducible analysis of:
+Every ayah has a canonical global order. Every word token has a stable source ID and position within its ayah. The importer builds repeated n-gram indexes (sizes 2–5) from the ordered word records. This supports reproducible analysis of:
 
 - word and phrase frequencies;
 - adjacent word pairs and repeated n-grams;
@@ -66,6 +68,8 @@ An alternate direct Tanzil text importer is available as pnpm quran:import-tanzi
 - GET /api/quran/topics/:topicId/ayahs — returns actual verse text for a topic's linked ayahs.
 
 The Quran reader route /quran/:surah/:ayah displays the complete verse. The topic route /topics/:id displays full linked ayahs instead of numeric references only.
+
+To migrate the original topics.db, run topics:import-legacy with its path, then run topics:link-ayahs with the same source path after the Quran JSON import. The original topic IDs are preserved, and the complete source row is retained in legacy_topic_records.
 
 ## Linguistic annotation source
 
