@@ -59,6 +59,9 @@ export function parseVerseRecords(raw, surahMetadata, expectedAyahs = 6236) {
     counts.set(verse.surahNumber, expectedAyah);
   }
   if (surahMetadata.length !== 114) throw new Error("Surah metadata must contain 114 surahs");
+  for (let index = 0; index < surahMetadata.length; index += 1) {
+    if (surahMetadata[index].surahNumber !== index + 1) throw new Error("Surah metadata order is not canonical");
+  }
   for (const surah of surahMetadata) {
     if (counts.get(surah.surahNumber) !== surah.ayahCount) {
       throw new Error(`Ayah count mismatch for surah ${surah.surahNumber}`);
@@ -104,6 +107,9 @@ export function parseWordRecords(raw, verses, {
   for (const verse of verses) {
     const key = `${verse.surahNumber}:${verse.ayahNumber}`;
     const list = (grouped.get(key) ?? []).sort((a, b) => a.wordIndex - b.wordIndex);
+    for (let index = 0; index < list.length; index += 1) {
+      if (list[index].wordIndex !== index + 1) throw new Error(`Word position gap in ${key}`);
+    }
     const markers = list.filter((word) => isAyahNumberMarker(word.textUthmani));
     if (markers.length !== 1 || list.at(-1)?.sourceWordId !== markers[0]?.sourceWordId) {
       throw new Error(`Expected one terminal ayah-number marker for ${key}`);
