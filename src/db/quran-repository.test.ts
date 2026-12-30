@@ -206,7 +206,7 @@ describe("SQLite Quran repository", () => {
           sharedAyahCount: 1, unionAyahCount: 3, jaccardSimilarity: 1 / 3,
         },
       ]);
-      expect(repository.listTopicOverlapEvidence("topic-a", "topic-b", 5)).toMatchObject([
+      expect(repository.listTopicOverlapEvidence("topic-a", "topic-b", "imported", 5)).toMatchObject([
         { surahNumber: 1, ayahNumber: 2, ayahText: "آية مشتركة", sourceReference: "legacy:1:2" },
       ]);
     } finally {
