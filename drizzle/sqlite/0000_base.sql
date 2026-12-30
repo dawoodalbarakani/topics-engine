@@ -55,12 +55,12 @@ CREATE TABLE IF NOT EXISTS taxonomy_nodes (
   position INTEGER NOT NULL DEFAULT 0 CHECK(position >= 0),
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL,
+  CHECK(parent_id IS NULL OR parent_id <> id),
   UNIQUE(taxonomy_id, id),
   FOREIGN KEY(taxonomy_id, parent_id) REFERENCES taxonomy_nodes(taxonomy_id, id)
 );
 CREATE INDEX IF NOT EXISTS taxonomy_nodes_taxonomy_idx ON taxonomy_nodes(taxonomy_id);
 CREATE INDEX IF NOT EXISTS taxonomy_nodes_parent_idx ON taxonomy_nodes(parent_id);
-CREATE CHECK IF NOT EXISTS taxonomy_nodes_not_self_parent CHECK(parent_id IS NULL OR parent_id <> id);
 
 CREATE TABLE IF NOT EXISTS taxonomy_node_topics (
   id TEXT PRIMARY KEY NOT NULL,
