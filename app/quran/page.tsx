@@ -7,6 +7,7 @@ export default function QuranIndexPage() {
     <main dir="rtl" className="mx-auto min-h-screen w-full max-w-5xl px-4 py-10 text-right">
       <h1 className="text-3xl font-bold">القرآن الكريم</h1>
       <p className="mt-2 text-muted-foreground">السور والآيات بالنص العثماني الكامل.</p>
+      <Link href="/quran/patterns" className="mt-4 inline-flex rounded-lg border border-border px-4 py-2 text-sm hover:border-emerald-600">استكشاف النسق اللفظي المتكرر</Link>
       <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {surahs.map((surah) => (
           <Link key={surah.surahNumber} href={`/quran/${surah.surahNumber}/1`} className="rounded-xl border border-border p-4 transition hover:border-emerald-600">
