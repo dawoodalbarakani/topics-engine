@@ -120,6 +120,43 @@ export function parseWordRecords(raw, verses, {
   return { words, markerCount, sourceRecordCount: entries.length };
 }
 
+
+export function buildRepeatedNgrams(words, minSize = 2, maxSize = 5) {
+  const byAyah = new Map();
+  for (const word of words) {
+    const key = `${word.surahNumber}:${word.ayahNumber}`;
+    const list = byAyah.get(key) ?? [];
+    list.push(word);
+    byAyah.set(key, list);
+  }
+  const groups = new Map();
+  for (const list of byAyah.values()) {
+    list.sort((a, b) => a.wordIndex - b.wordIndex);
+    for (let start = 0; start < list.length; start += 1) {
+      for (let size = minSize; size <= maxSize && start + size <= list.length; size += 1) {
+        const slice = list.slice(start, start + size);
+        if (slice.some((word, index) => index > 0 && word.wordIndex !== slice[index - 1].wordIndex + 1)) continue;
+        const normalizedSequence = slice.map((word) => word.searchText).join(" ");
+        const key = `${size}:${normalizedSequence}`;
+        const group = groups.get(key) ?? {
+          gramSize: size,
+          normalizedSequence,
+          surfaceSequence: slice.map((word) => word.textUthmani).join(" "),
+          occurrences: [],
+        };
+        group.occurrences.push({
+          surahNumber: slice[0].surahNumber,
+          ayahNumber: slice[0].ayahNumber,
+          startWordIndex: slice[0].wordIndex,
+          endWordIndex: slice.at(-1).wordIndex,
+        });
+        groups.set(key, group);
+      }
+    }
+  }
+  return [...groups.values()].filter((group) => group.occurrences.length > 1);
+}
+
 function sourceRecord(db, { id, name, version, license, sourceUrl, notice, sha256, importedAt }) {
   db.prepare(`INSERT INTO quran_sources
     (id, name, version, license, source_url, attribution_notice, content_sha256, imported_at)
@@ -145,6 +182,7 @@ export function importQuranJson({
   const surahs = JSON.parse(rawSurahs);
   const verses = parseVerseRecords(rawVerses, surahs);
   const parsedWords = parseWordRecords(rawWords, verses);
+  const repeatedNgrams = buildRepeatedNgrams(parsedWords.words);
   const now = new Date().toISOString();
   const hashes = {
     verses: createHash("sha256").update(rawVerses).digest("hex"),
@@ -200,11 +238,33 @@ export function importQuranJson({
       verses.forEach((verse) => insertAyah.run({ ...verse, sourceId: VERSE_SOURCE_ID }));
 
       db.prepare("DELETE FROM quran_words").run();
+      db.prepare("DELETE FROM quran_word_ngram_occurrences").run();
+      db.prepare("DELETE FROM quran_word_ngrams").run();
       const insertWord = db.prepare(`INSERT INTO quran_words
         (surah_number, ayah_number, word_index, text_uthmani, search_text, source_word_id, source_location, source_id)
         VALUES (@surahNumber, @ayahNumber, @wordIndex, @textUthmani, @searchText, @sourceWordId, @sourceLocation, @sourceId)
       `);
       for (const word of parsedWords.words) insertWord.run({ ...word, sourceId: WORD_SOURCE_ID });
+
+      const insertNgram = db.prepare(`INSERT INTO quran_word_ngrams
+        (gram_size, normalized_sequence, surface_sequence, occurrence_count)
+        VALUES (@gramSize, @normalizedSequence, @surfaceSequence, @occurrenceCount)
+      `);
+      const insertOccurrence = db.prepare(`INSERT INTO quran_word_ngram_occurrences
+        (ngram_id, surah_number, ayah_number, start_word_index, end_word_index)
+        VALUES (@ngramId, @surahNumber, @ayahNumber, @startWordIndex, @endWordIndex)
+      `);
+      for (const pattern of repeatedNgrams) {
+        const result = insertNgram.run({
+          gramSize: pattern.gramSize,
+          normalizedSequence: pattern.normalizedSequence,
+          surfaceSequence: pattern.surfaceSequence,
+          occurrenceCount: pattern.occurrences.length,
+        });
+        for (const occurrence of pattern.occurrences) {
+          insertOccurrence.run({ ngramId: Number(result.lastInsertRowid), ...occurrence });
+        }
+      }
     });
     importData();
     return {
@@ -213,6 +273,8 @@ export function importQuranJson({
       sourceWordRecords: parsedWords.sourceRecordCount,
       ayahNumberMarkersExcluded: parsedWords.markerCount,
       wordTokens: parsedWords.words.length,
+      repeatedPatterns: repeatedNgrams.length,
+      repeatedPatternOccurrences: repeatedNgrams.reduce((sum, pattern) => sum + pattern.occurrences.length, 0),
       hashes,
     };
   } finally {
