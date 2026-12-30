@@ -56,3 +56,21 @@ pnpm lint
 pnpm test
 pnpm build
 ```
+
+
+## Ontology API
+
+All ontology reads are public. Ontology mutations require the same server-side `TOPICS_API_TOKEN` bearer authorization described above.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET / POST | `/api/ontologies` | List and create ontologies |
+| GET | `/api/ontologies/:id` | Retrieve an ontology |
+| GET / POST | `/api/ontologies/:id/concepts` | List and create concepts |
+| GET / POST | `/api/ontologies/:id/relation-types` | List and define typed relations |
+| GET / POST | `/api/ontologies/:id/relations` | List relations for a required `conceptId`, or create a relation |
+| GET | `/api/ontologies/:id/graph` | Return the ontology graph, including derived edges |
+
+The graph response contains `nodes`, `relationTypes`, and `edges`. Every asserted edge has `inferred: false`. Read-time derived edges have `inferred: true`, an `inference` value of `symmetric`, `inverse`, or `transitive`, and `evidenceRelationIds` pointing to the asserted records used to derive it. Derived edges are not persisted.
+
+The web workspace is available at `/ontologies` and `/ontologies/:id`. It supports ontology creation, concept registration, relation-type definition, asserted relation entry, and graph inspection. The administrative bearer token is entered into the form and held only in component memory for the current page session; it is not stored in the database or browser storage.
