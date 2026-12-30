@@ -119,6 +119,18 @@ export function addTopicAlias(topic: Topic, input: TopicAlias, now = new Date())
   };
 }
 
+export function updateTopicDescription(topic: Topic, description: string | null, now = new Date()): Topic {
+  assertEditable(topic);
+  if (description !== null && typeof description !== "string") {
+    throw new TopicDomainError("Description must be a string or null");
+  }
+  return {
+    ...topic,
+    description: description?.trim() || null,
+    updatedAt: copyDate(now),
+  };
+}
+
 export function activateTopic(topic: Topic, now = new Date()): Topic {
   if (topic.status !== "draft") throw new TopicDomainError("Only draft topics can be activated");
   if (topic.names.length === 0) throw new TopicDomainError("A topic must have at least one name");
