@@ -48,6 +48,22 @@ export function createQuranService(db: ReturnType<typeof createSqliteDatabase>) 
         })),
       };
     },
+    relationships(limit = 30) {
+      const boundedLimit = Math.max(1, Math.min(100, Math.trunc(limit)));
+      const topicOverlaps = repository.listTopicOverlaps(boundedLimit);
+      return {
+        topicSurahCoverage: repository.listTopicSurahCoverage(boundedLimit),
+        topicOverlaps: topicOverlaps.map((overlap) => ({
+          ...overlap,
+          evidence: repository.listTopicOverlapEvidence(
+            overlap.firstTopicId,
+            overlap.secondTopicId,
+            overlap.source,
+            3,
+          ),
+        })),
+      };
+    },
     wordFrequency(word: string) {
       const normalized = normalizeQuranSearchText(word);
       if (!normalized || normalized.includes(" ")) throw new QuranSequenceQueryError();
