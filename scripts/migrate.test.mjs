@@ -22,7 +22,7 @@ describe("SQLite migration runner", () => {
       encoding: "utf8",
     });
     expect(first.status, first.stderr).toBe(0);
-    expect(first.stdout).toContain("6 applied, 6 total");
+    expect(first.stdout).toContain("9 applied, 9 total");
 
     const second = spawnSync(process.execPath, ["scripts/migrate.mjs"], {
       cwd: process.cwd(),
@@ -30,7 +30,7 @@ describe("SQLite migration runner", () => {
       encoding: "utf8",
     });
     expect(second.status, second.stderr).toBe(0);
-    expect(second.stdout).toContain("0 applied, 6 total");
+    expect(second.stdout).toContain("0 applied, 9 total");
 
     const database = new Database(databasePath);
     const tables = database.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all()
@@ -38,9 +38,14 @@ describe("SQLite migration runner", () => {
     expect(tables).toEqual(expect.arrayContaining([
       "topics", "topic_names", "topic_aliases", "taxonomies", "taxonomy_nodes", "taxonomy_node_topics",
       "ontologies", "ontology_concepts", "ontology_relation_types", "ontology_relations",
+      "ontology_evidence_sources", "ontology_relation_evidence", "ontology_audit_log",
       "quran_sources", "quran_surahs", "quran_ayahs", "quran_words", "topic_ayahs",
       "quran_word_ngrams", "quran_word_ngram_occurrences", "legacy_topic_records",
     ]));
+    const relationColumns = database.prepare("PRAGMA table_info(ontology_relations)").all().map((row) => row.name);
+    expect(relationColumns).toContain("review_status");
+    const auditTriggers = database.prepare("SELECT name FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'ontology_audit_log_no_%'").all();
+    expect(auditTriggers).toHaveLength(2);
     database.close();
   });
 });
