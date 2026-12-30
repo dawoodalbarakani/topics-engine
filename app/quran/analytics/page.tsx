@@ -6,7 +6,7 @@ import { getQuranService } from "@/src/db/runtime";
 const number = (value: number) => new Intl.NumberFormat("ar").format(value);
 
 export default function QuranAnalyticsPage() {
-  const { overview, frequentWords, surahs } = getQuranService().analytics(30);
+  const { overview, frequentWords, surahs, lexicalSimilarities } = getQuranService().analytics(30);
   const hasCorpus = overview.ayahCount > 0 && overview.wordCount > 0;
 
   return (
@@ -67,6 +67,39 @@ export default function QuranAnalyticsPage() {
                 </tbody>
               </table>
             </div>
+          </section>
+
+          <section className="mt-10">
+            <h2 className="text-xl font-semibold">التقارب اللفظي بين السور</h2>
+            <p className="mt-1 max-w-3xl text-sm leading-7 text-muted-foreground">
+              مقارنة مجموعات الصيغ اللفظية المميزة بين كل زوج من السور باستخدام معامل جاكارد: عدد الصيغ المشتركة ÷ عدد الصيغ في اتحاد السورتين. لا تمثل النسبة تشابهاً موضوعياً أو تفسيرياً، ويُعرض فقط الأزواج التي تشترك في صيغتين على الأقل.
+            </p>
+            {lexicalSimilarities.length === 0 ? (
+              <p className="mt-4 rounded-xl border border-border p-4 text-sm text-muted-foreground">لا توجد أزواج تحقق الحد الأدنى من الصيغ المشتركة.</p>
+            ) : (
+              <div className="mt-4 overflow-x-auto rounded-2xl border border-border">
+                <table className="w-full min-w-[42rem] text-sm">
+                  <thead className="bg-muted/60 text-muted-foreground">
+                    <tr>
+                      <th className="px-4 py-3 text-right font-medium">السورتان</th>
+                      <th className="px-4 py-3 text-right font-medium">الصيغ المشتركة</th>
+                      <th className="px-4 py-3 text-right font-medium">التقارب (Jaccard)</th>
+                      <th className="px-4 py-3 text-right font-medium">مفاتيح الصيغ المشتركة</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lexicalSimilarities.map((pair) => (
+                      <tr key={`${pair.firstSurahNumber}-${pair.secondSurahNumber}`} className="border-t border-border">
+                        <td className="px-4 py-3 font-medium">{pair.firstSurahName} · {pair.secondSurahName}</td>
+                        <td className="px-4 py-3 tabular-nums">{number(pair.sharedForms)} / {number(pair.unionForms)}</td>
+                        <td className="px-4 py-3 tabular-nums">{number(Math.round(pair.jaccardSimilarity * 1000) / 10)}٪</td>
+                        <td className="px-4 py-3 leading-7">{pair.sharedFormKeys}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </section>
 
           <section className="mt-10">
