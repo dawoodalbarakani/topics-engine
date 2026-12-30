@@ -19,6 +19,14 @@ export function normalizeForSearch(value) {
     .trim();
 }
 
+
+function normalizeForPattern(value) {
+  return value.normalize("NFC")
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/gu, "")
+    .replace(/\u0640/gu, "")
+    .trim();
+}
+
 export function parseAyahText(raw, expectedAyahs = 6236) {
   const verses = [];
   const notice = [];
@@ -149,8 +157,8 @@ export async function importQuran({
         source_id=excluded.source_id
     `);
     const insertWord = db.prepare(`INSERT INTO quran_words
-      (surah_number, ayah_number, word_index, text_uthmani, search_text, source_word_id, source_location, source_id)
-      VALUES (@surahNumber, @ayahNumber, @wordIndex, @textUthmani, @searchText, @sourceWordId, @sourceLocation, @sourceId)
+      (surah_number, ayah_number, word_index, text_uthmani, search_text, pattern_text, source_word_id, source_location, source_id)
+      VALUES (@surahNumber, @ayahNumber, @wordIndex, @textUthmani, @searchText, @patternText, @sourceWordId, @sourceLocation, @sourceId)
     `);
     db.prepare("DELETE FROM quran_word_ngram_occurrences").run();
     db.prepare("DELETE FROM quran_word_ngrams").run();
@@ -165,6 +173,7 @@ export async function importQuran({
         const row = {
           surahNumber: verse.surahNumber, ayahNumber: verse.ayahNumber,
           wordIndex: index + 1, textUthmani: word, searchText: normalizeForSearch(word),
+          patternText: normalizeForPattern(word),
           sourceWordId: ++sourceWordId,
           sourceLocation: `${verse.surahNumber}:${verse.ayahNumber}:${index + 1}`,
           sourceId: SOURCE_ID,
