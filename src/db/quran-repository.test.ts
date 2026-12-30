@@ -148,7 +148,8 @@ describe("SQLite Quran repository", () => {
         {
           firstSurahNumber: 1, firstSurahName: "الفاتحة",
           secondSurahNumber: 2, secondSurahName: "البقرة",
-          sharedForms: 2, unionForms: 4, jaccardSimilarity: 0.5,
+          sharedForms: 2, sharedFormKeys: expect.stringContaining("بسم"),
+          unionForms: 4, jaccardSimilarity: 0.5,
         },
       ]);
     } finally {
