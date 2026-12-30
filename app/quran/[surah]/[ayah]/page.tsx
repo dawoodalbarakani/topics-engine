@@ -52,7 +52,7 @@ export default async function QuranAyahPage({ params }: Props) {
         </div>
       </section>
       <footer className="mt-10 border-t border-border pt-4 text-xs leading-6 text-muted-foreground">
-        النص العثماني: ملف الآيات المرفق بالمشروع. بيانات الملف لا تتضمن توثيقاً كافياً لمصدره الأصلي.
+        المصدر: {result.source?.name ?? "غير محدد"} · {result.source?.license ?? "الترخيص غير محدد"} · {result.source?.sourceUrl ?? ""}
       </footer>
     </main>
   );
