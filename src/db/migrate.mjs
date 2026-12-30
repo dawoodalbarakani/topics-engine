@@ -27,7 +27,7 @@ export function runMigrations(databasePath = process.env.SQLITE_DATABASE_PATH ??
     for (const name of pending) {
       const sql = readFileSync(join(migrationsDirectory, name), "utf8");
       const apply = database.transaction(() => {
-        const addColumn = sql.match(/^\\s*(ALTER\\s+TABLE\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+ADD\\s+COLUMN\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s+[^;]*)?;)/iu);
+        const addColumn = sql.match(/^\s*(ALTER\s+TABLE\s+([A-Za-z_][A-Za-z0-9_]*)\s+ADD\s+COLUMN\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s+[^;]*)?;)/iu);
         let migrationSql = sql;
         if (addColumn) {
           const [, alterStatement, tableName, columnName] = addColumn;
