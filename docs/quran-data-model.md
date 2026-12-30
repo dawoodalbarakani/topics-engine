@@ -89,3 +89,12 @@ The repository includes a single import command for the original topics database
 The pipeline applies SQLite migrations, preserves the original topic IDs and complete source rows, imports 6,236 canonical ayahs and 77,432 word tokens, builds repeated 2–5 word sequences, links valid topic references, and runs database verification. Set SQLITE_DATABASE_PATH to choose the destination SQLite database.
 
 Each word stores two derived keys. search_text is optimized for retrieval and may normalize common orthographic variants. pattern_text removes diacritics and tatweel only, preserving hamza, ta marbuta, and alif maqsurah distinctions for sequence analysis. Neither key replaces the exact source token or canonical ayah text.
+
+
+## Source separation and validated legacy references
+
+The uploaded ayah-text and word-token JSON files are treated as separate source records. The full ayah display always uses the original ayah text field; the verse is never reconstructed by joining word tokens, because the two files can differ in Uthmani diacritic placement while representing the same words. Each record retains its own source ID and import provenance.
+
+Validation of the supplied files found 114 surahs, 6,236 ayahs, 83,668 word-source records, 6,236 terminal ayah-number markers, and 77,432 actual word tokens. All word locations resolve to a known ayah, all marker values match their ayah numbers, and word positions are continuous within each ayah.
+
+The supplied legacy topics database contains 2,512 topics and 30,687 topic-to-ayah references across 5,804 distinct ayahs. All 30,687 references resolve to ayahs in the supplied Quran text, with no duplicate topic/ayah pairs or invalid reference strings. These are source-file validation counts; the live application database is populated only after the import pipeline is run.
