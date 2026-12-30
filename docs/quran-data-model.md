@@ -55,8 +55,9 @@ Copy the two supplied JSON files into a local folder (for example data/import/),
 
     pnpm db:migrate
     pnpm quran:import -- data/import/uthmani.json "data/import/uthmani(1).json"
+    pnpm quran:verify
 
-The importer checks all 114 surahs and 6,236 ayahs against the metadata, validates verse order and word references, verifies exactly one matching ayah-number marker per verse, then inserts the surahs, full ayahs, and 77,432 word tokens in one SQLite transaction. It is idempotent and preserves topic links. The uploaded source files are not committed to Git.
+The importer checks all 114 surahs and 6,236 ayahs against the metadata, validates verse order and word references, verifies exactly one matching ayah-number marker per verse, then inserts the surahs, full ayahs, 77,432 word tokens, and repeated 2–5-word sequence indexes in one SQLite transaction. It is idempotent and preserves topic links. The verification command checks row counts, marker exclusion, ayah counts, pattern counts, and foreign-key integrity. The uploaded source files are not committed to Git.
 
 An alternate direct Tanzil text importer is available as pnpm quran:import-tanzil; it derives surface tokens by whitespace and should not be mixed with the supplied word-level dataset unless that source choice is intentional.
 
