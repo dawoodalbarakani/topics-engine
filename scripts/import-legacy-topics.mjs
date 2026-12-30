@@ -24,7 +24,11 @@ function extractNames(row, columns, topicId) {
   const names = [];
   const nameColumns = columns.filter((column) =>
     /(name|title|label)/iu.test(column) && !/(parent|child|related)/iu.test(column),
-  );
+  ).sort((a, b) => {
+    const priority = (column) => languageForColumn(column) === "ar" ? 0 :
+      languageForColumn(column) === "en" ? 1 : 2;
+    return priority(a) - priority(b);
+  });
   for (const column of nameColumns) {
     const raw = row[column];
     if (typeof raw !== "string" || !raw.trim()) continue;
