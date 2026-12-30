@@ -148,11 +148,12 @@ export async function importQuran({
         source_id=excluded.source_id
     `);
     const insertWord = db.prepare(`INSERT INTO quran_words
-      (surah_number, ayah_number, word_index, text_uthmani, search_text)
-      VALUES (@surahNumber, @ayahNumber, @wordIndex, @textUthmani, @searchText)
+      (surah_number, ayah_number, word_index, text_uthmani, search_text, source_word_id, source_location, source_id)
+      VALUES (@surahNumber, @ayahNumber, @wordIndex, @textUthmani, @searchText, @sourceWordId, @sourceLocation, @sourceId)
     `);
     db.prepare("DELETE FROM quran_words").run();
     let wordCount = 0;
+    let sourceWordId = 0;
     for (const verse of parsed.verses) {
       insertAyah.run({ ...verse, sourceId: SOURCE_ID });
       const words = verse.textUthmani.match(/\\S+/gu) ?? [];
@@ -160,6 +161,9 @@ export async function importQuran({
         insertWord.run({
           surahNumber: verse.surahNumber, ayahNumber: verse.ayahNumber,
           wordIndex: index + 1, textUthmani: word, searchText: normalizeForSearch(word),
+          sourceWordId: ++sourceWordId,
+          sourceLocation: `${verse.surahNumber}:${verse.ayahNumber}:${index + 1}`,
+          sourceId: SOURCE_ID,
         });
         wordCount += 1;
       });
