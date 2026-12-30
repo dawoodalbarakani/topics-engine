@@ -290,8 +290,51 @@ export const topicAyahs = sqliteTable(
   ],
 );
 
+
+export const quranWordNgrams = sqliteTable(
+  "quran_word_ngrams",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    gramSize: integer("gram_size").notNull(),
+    normalizedSequence: text("normalized_sequence").notNull(),
+    surfaceSequence: text("surface_sequence").notNull(),
+    occurrenceCount: integer("occurrence_count").notNull(),
+  },
+  (table) => [
+    uniqueIndex("quran_word_ngrams_identity_unique").on(table.gramSize, table.normalizedSequence),
+    index("quran_word_ngrams_frequency_idx").on(table.gramSize, table.occurrenceCount),
+  ],
+);
+
+export const quranWordNgramOccurrences = sqliteTable(
+  "quran_word_ngram_occurrences",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    ngramId: integer("ngram_id").notNull().references(() => quranWordNgrams.id, { onDelete: "cascade" }),
+    surahNumber: integer("surah_number").notNull(),
+    ayahNumber: integer("ayah_number").notNull(),
+    startWordIndex: integer("start_word_index").notNull(),
+    endWordIndex: integer("end_word_index").notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.surahNumber, table.ayahNumber],
+      foreignColumns: [quranAyahs.surahNumber, quranAyahs.ayahNumber],
+      name: "quran_word_ngram_occurrences_ayah_fk",
+    }),
+    uniqueIndex("quran_word_ngram_occurrences_identity_unique").on(
+      table.ngramId, table.surahNumber, table.ayahNumber, table.startWordIndex,
+    ),
+    index("quran_word_ngram_occurrences_verse_idx").on(
+      table.surahNumber, table.ayahNumber, table.startWordIndex,
+    ),
+    index("quran_word_ngram_occurrences_ngram_idx").on(table.ngramId),
+  ],
+);
+
 export const sqliteSchema = {
   topics, topicNames, topicAliases, taxonomies, taxonomyNodes, taxonomyNodeTopics,
   ontologies, ontologyConcepts, ontologyRelationTypes, ontologyRelations,
   quranSources, quranSurahs, quranAyahs, quranWords, topicAyahs,
+  quranWordNgrams, quranWordNgramOccurrences,
 };
