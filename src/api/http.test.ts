@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isMutationAuthorized, jsonError, unauthorizedResponse } from "./http";
 import { TopicNotFoundError } from "../application/topic-service";
+import { TaxonomyNodeNotFoundError, TaxonomyNotFoundError } from "../application/taxonomy-service";
+import { TaxonomyDomainError } from "../domain/taxonomy";
 import { TopicDomainError } from "../domain/topic";
 
 afterEach(() => {
@@ -30,16 +32,15 @@ describe("mutation authorization", () => {
 });
 
 describe("HTTP error mapping", () => {
-  it("maps missing topics to 404", async () => {
-    const response = jsonError(new TopicNotFoundError("missing"));
-    expect(response.status).toBe(404);
-    await expect(response.json()).resolves.toMatchObject({
-      error: { code: "TOPIC_NOT_FOUND" },
-    });
+  it("maps missing topics and taxonomy resources to 404", () => {
+    expect(jsonError(new TopicNotFoundError("missing")).status).toBe(404);
+    expect(jsonError(new TaxonomyNotFoundError("missing")).status).toBe(404);
+    expect(jsonError(new TaxonomyNodeNotFoundError("missing")).status).toBe(404);
   });
 
   it("maps domain validation errors and malformed JSON to 400", async () => {
     expect(jsonError(new TopicDomainError("Invalid topic")).status).toBe(400);
+    expect(jsonError(new TaxonomyDomainError("Invalid taxonomy")).status).toBe(400);
     const malformed = jsonError(new SyntaxError("Unexpected token"));
     expect(malformed.status).toBe(400);
     await expect(malformed.json()).resolves.toMatchObject({

@@ -1,4 +1,9 @@
-import { TopicDomainError } from "./topic";
+export class TaxonomyDomainError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "TaxonomyDomainError";
+  }
+}
 
 export type TaxonomyStatus = "draft" | "active" | "archived";
 
@@ -24,13 +29,13 @@ export interface TaxonomyNode {
 
 function requiredText(value: string, field: string): string {
   const normalized = value.trim().replace(/\s+/gu, " ");
-  if (!normalized) throw new TopicDomainError(`${field} is required`);
+  if (!normalized) throw new TaxonomyDomainError(`${field} is required`);
   return normalized;
 }
 
 function validDate(value: Date): Date {
   const result = new Date(value.getTime());
-  if (Number.isNaN(result.getTime())) throw new TopicDomainError("Date is invalid");
+  if (Number.isNaN(result.getTime())) throw new TaxonomyDomainError("Date is invalid");
   return result;
 }
 
@@ -63,10 +68,10 @@ export function createTaxonomyNode(input: {
   const id = requiredText(input.id, "Taxonomy node ID");
   const taxonomyId = requiredText(input.taxonomyId, "Taxonomy ID");
   const parentId = input.parentId ? requiredText(input.parentId, "Parent node ID") : null;
-  if (parentId === id) throw new TopicDomainError("A taxonomy node cannot be its own parent");
+  if (parentId === id) throw new TaxonomyDomainError("A taxonomy node cannot be its own parent");
   const position = input.position ?? 0;
   if (!Number.isSafeInteger(position) || position < 0) {
-    throw new TopicDomainError("Node position must be a non-negative integer");
+    throw new TaxonomyDomainError("Node position must be a non-negative integer");
   }
   const now = validDate(input.now ?? new Date());
   return {
@@ -91,11 +96,11 @@ export function moveTaxonomyNode(
   now = new Date(),
 ): TaxonomyNode {
   if (input.parentId !== null && input.parentTaxonomyId !== node.taxonomyId) {
-    throw new TopicDomainError("Parent node must belong to the same taxonomy");
+    throw new TaxonomyDomainError("Parent node must belong to the same taxonomy");
   }
-  if (input.parentId === node.id) throw new TopicDomainError("A taxonomy node cannot be its own parent");
+  if (input.parentId === node.id) throw new TaxonomyDomainError("A taxonomy node cannot be its own parent");
   if (input.parentId !== null && input.descendantIds.includes(input.parentId)) {
-    throw new TopicDomainError("Moving this node would create a taxonomy cycle");
+    throw new TaxonomyDomainError("Moving this node would create a taxonomy cycle");
   }
   return { ...node, parentId: input.parentId, updatedAt: validDate(now) };
 }

@@ -2,10 +2,10 @@ import {
   createTaxonomy,
   createTaxonomyNode,
   moveTaxonomyNode,
+  TaxonomyDomainError,
   type Taxonomy,
   type TaxonomyNode,
 } from "../domain/taxonomy";
-import { TopicDomainError } from "../domain/topic";
 import type { TaxonomyRepository } from "../db/taxonomy-repository";
 
 export class TaxonomyNotFoundError extends Error {
@@ -70,7 +70,7 @@ export function createTaxonomyService(repository: TaxonomyRepository) {
       if (input.parentId) {
         const parent = requireNode(input.parentId);
         if (parent.taxonomyId !== input.taxonomyId) {
-          throw new TopicDomainError("Parent node must belong to the same taxonomy");
+          throw new TaxonomyDomainError("Parent node must belong to the same taxonomy");
         }
       }
       const node = createTaxonomyNode(input);

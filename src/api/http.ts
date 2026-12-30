@@ -1,14 +1,19 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import {
+  TaxonomyNodeNotFoundError,
+  TaxonomyNotFoundError,
+} from "../application/taxonomy-service";
 import { TopicNotFoundError } from "../application/topic-service";
+import { TaxonomyDomainError } from "../domain/taxonomy";
 import { TopicDomainError } from "../domain/topic";
 
 export function jsonError(error: unknown) {
-  if (error instanceof TopicNotFoundError) {
-    return NextResponse.json({ error: { code: "TOPIC_NOT_FOUND", message: error.message } }, { status: 404 });
+  if (error instanceof TopicNotFoundError || error instanceof TaxonomyNotFoundError || error instanceof TaxonomyNodeNotFoundError) {
+    return NextResponse.json({ error: { code: "RESOURCE_NOT_FOUND", message: error.message } }, { status: 404 });
   }
-  if (error instanceof TopicDomainError || error instanceof ZodError || error instanceof SyntaxError) {
+  if (error instanceof TopicDomainError || error instanceof TaxonomyDomainError || error instanceof ZodError || error instanceof SyntaxError) {
     return NextResponse.json({
       error: {
         code: "VALIDATION_ERROR",
@@ -19,7 +24,7 @@ export function jsonError(error: unknown) {
   }
   const message = error instanceof Error ? error.message : "Unexpected server error";
   if (/unique|constraint|already exists/i.test(message)) {
-    return NextResponse.json({ error: { code: "TOPIC_CONFLICT", message: "A topic with this identity already exists" } }, { status: 409 });
+    return NextResponse.json({ error: { code: "RESOURCE_CONFLICT", message: "A resource with this identity already exists" } }, { status: 409 });
   }
   return NextResponse.json({ error: { code: "INTERNAL_ERROR", message: "An unexpected error occurred" } }, { status: 500 });
 }
