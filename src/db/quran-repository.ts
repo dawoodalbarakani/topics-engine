@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, like } from "drizzle-orm";
+import { and, asc, count, desc, eq, like } from "drizzle-orm";
 import type { createSqliteDatabase } from "./client";
 import { sqliteSchema } from "./schema/sqlite";
 
@@ -61,6 +61,20 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
       return [...results.values()];
     },
 
+
+    wordFrequency(searchText: string) {
+      const rows = db.select({
+        surahNumber: sqliteSchema.quranWords.surahNumber,
+        occurrences: count(),
+      }).from(sqliteSchema.quranWords)
+        .where(eq(sqliteSchema.quranWords.searchText, searchText))
+        .groupBy(sqliteSchema.quranWords.surahNumber)
+        .orderBy(asc(sqliteSchema.quranWords.surahNumber)).all();
+      return {
+        totalOccurrences: rows.reduce((sum, row) => sum + row.occurrences, 0),
+        surahDistribution: rows,
+      };
+    },
     listRepeatedNgrams(gramSize: number, limit: number) {
       const patterns = db.select().from(sqliteSchema.quranWordNgrams)
         .where(eq(sqliteSchema.quranWordNgrams.gramSize, gramSize))
