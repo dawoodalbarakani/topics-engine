@@ -31,12 +31,24 @@ pnpm dev
 
 ## Database
 
+SQLite is initialized automatically by the Node.js server before it begins serving requests:
+
+1. The database file is created when it does not exist.
+2. Its parent directory is created recursively.
+3. The migration runner creates `schema_migrations` and applies pending SQL migrations in filename order.
+4. Applied migrations are recorded and never re-applied on subsequent starts.
+5. A SQLite immediate write transaction serializes concurrent startup migrations across workers. Each migration batch is atomic; startup fails rather than serving against a partially migrated schema.
+
+The default database path is `./data/topics.db`. Override it with `SQLITE_DATABASE_PATH`. Ensure the directory is writable and persistent in production. The application also runs the same idempotent migration check when opening its database connection, so CLI and server startup share one migration mechanism.
+
+Manual database commands remain available:
+
 ```bash
 pnpm db:generate
 pnpm db:migrate
 ```
 
-The default database path is `./data/topics.db`. Override it with `SQLITE_DATABASE_PATH`.
+For production, mount a persistent volume at the database directory; do not store the SQLite file in an ephemeral container filesystem.
 
 ## Verification
 
