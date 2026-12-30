@@ -19,6 +19,13 @@ function normalizeSearch(value) {
     .trim();
 }
 
+function normalizePattern(value) {
+  return value.normalize("NFC")
+    .replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]/gu, "")
+    .replace(/\\u0640/gu, "")
+    .trim();
+}
+
 function arabicDigitsToNumber(value) {
   const digits = "٠١٢٣٤٥٦٧٨٩";
   return Number([...value].map((char) => digits.indexOf(char)).join(""));
@@ -125,6 +132,7 @@ export function parseWordRecords(raw, verses, {
         wordIndex: word.wordIndex,
         textUthmani: word.textUthmani,
         searchText: normalizeSearch(word.textUthmani),
+        patternText: normalizePattern(word.textUthmani),
         sourceWordId: word.sourceWordId,
         sourceLocation: word.sourceLocation,
       });
@@ -151,7 +159,7 @@ export function buildRepeatedNgrams(words, minSize = 2, maxSize = 5) {
       for (let size = minSize; size <= maxSize && start + size <= list.length; size += 1) {
         const slice = list.slice(start, start + size);
         if (slice.some((word, index) => index > 0 && word.wordIndex !== slice[index - 1].wordIndex + 1)) continue;
-        const normalizedSequence = slice.map((word) => word.searchText).join(" ");
+        const normalizedSequence = slice.map((word) => word.patternText).join(" ");
         const key = `${size}:${normalizedSequence}`;
         const group = groups.get(key) ?? {
           gramSize: size,
@@ -256,8 +264,8 @@ export function importQuranJson({
       db.prepare("DELETE FROM quran_word_ngram_occurrences").run();
       db.prepare("DELETE FROM quran_word_ngrams").run();
       const insertWord = db.prepare(`INSERT INTO quran_words
-        (surah_number, ayah_number, word_index, text_uthmani, search_text, source_word_id, source_location, source_id)
-        VALUES (@surahNumber, @ayahNumber, @wordIndex, @textUthmani, @searchText, @sourceWordId, @sourceLocation, @sourceId)
+        (surah_number, ayah_number, word_index, text_uthmani, search_text, pattern_text, source_word_id, source_location, source_id)
+        VALUES (@surahNumber, @ayahNumber, @wordIndex, @textUthmani, @searchText, @patternText, @sourceWordId, @sourceLocation, @sourceId)
       `);
       for (const word of parsedWords.words) insertWord.run({ ...word, sourceId: WORD_SOURCE_ID });
 
