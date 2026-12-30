@@ -116,14 +116,14 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
       let totalOccurrences = 0;
       for (let index = 0; index <= allWords.length - target.length; index += 1) {
         const first = allWords[index];
-        if (first.searchText !== target[0]) continue;
+        if (first.patternText !== target[0]) continue;
         let matches = true;
         for (let offset = 1; offset < target.length; offset += 1) {
           const next = allWords[index + offset];
           if (!next || next.surahNumber !== first.surahNumber ||
               next.ayahNumber !== first.ayahNumber ||
               next.wordIndex !== first.wordIndex + offset ||
-              next.searchText !== target[offset]) {
+              next.patternText !== target[offset]) {
             matches = false;
             break;
           }
