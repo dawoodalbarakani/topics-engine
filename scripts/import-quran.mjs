@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import Database from "better-sqlite3";
 import { runMigrations } from "./migrate.mjs";
+import { buildRepeatedNgrams } from "./import-quran-json.mjs";
 
 export const TANZIL_TEXT_URL = "https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=txt-2&agree=true&marks=true&sajdah=true&tatweel=true";
 export const TANZIL_METADATA_URL = "https://tanzil.net/res/text/metadata/quran-data.xml";
@@ -151,24 +152,51 @@ export async function importQuran({
       (surah_number, ayah_number, word_index, text_uthmani, search_text, source_word_id, source_location, source_id)
       VALUES (@surahNumber, @ayahNumber, @wordIndex, @textUthmani, @searchText, @sourceWordId, @sourceLocation, @sourceId)
     `);
+    db.prepare("DELETE FROM quran_word_ngram_occurrences").run();
+    db.prepare("DELETE FROM quran_word_ngrams").run();
     db.prepare("DELETE FROM quran_words").run();
     let wordCount = 0;
     let sourceWordId = 0;
+    const wordRows = [];
     for (const verse of parsed.verses) {
       insertAyah.run({ ...verse, sourceId: SOURCE_ID });
       const words = verse.textUthmani.match(/\S+/gu ?? [];
       words.forEach((word, index) => {
-        insertWord.run({
+        const row = {
           surahNumber: verse.surahNumber, ayahNumber: verse.ayahNumber,
           wordIndex: index + 1, textUthmani: word, searchText: normalizeForSearch(word),
           sourceWordId: ++sourceWordId,
           sourceLocation: `${verse.surahNumber}:${verse.ayahNumber}:${index + 1}`,
           sourceId: SOURCE_ID,
-        });
+        };
+        wordRows.push(row);
+        insertWord.run(row);
         wordCount += 1;
       });
     }
-    return { ayahCount: parsed.verses.length, surahCount: surahs.length, wordCount };
+    const repeatedNgrams = buildRepeatedNgrams(wordRows, 2, 5);
+    const insertNgram = db.prepare(`INSERT INTO quran_word_ngrams
+      (gram_size, normalized_sequence, surface_sequence, occurrence_count)
+      VALUES (@gramSize, @normalizedSequence, @surfaceSequence, @occurrenceCount)
+    `);
+    const insertOccurrence = db.prepare(`INSERT INTO quran_word_ngram_occurrences
+      (ngram_id, surah_number, ayah_number, start_word_index, end_word_index)
+      VALUES (@ngramId, @surahNumber, @ayahNumber, @startWordIndex, @endWordIndex)
+    `);
+    for (const pattern of repeatedNgrams) {
+      const inserted = insertNgram.run({
+        gramSize: pattern.gramSize, normalizedSequence: pattern.normalizedSequence,
+        surfaceSequence: pattern.surfaceSequence, occurrenceCount: pattern.occurrences.length,
+      });
+      for (const occurrence of pattern.occurrences) {
+        insertOccurrence.run({ ngramId: Number(inserted.lastInsertRowid), ...occurrence });
+      }
+    }
+    return {
+      ayahCount: parsed.verses.length, surahCount: surahs.length, wordCount,
+      repeatedPatterns: repeatedNgrams.length,
+      repeatedPatternOccurrences: repeatedNgrams.reduce((sum, pattern) => sum + pattern.occurrences.length, 0),
+    };
   });
 
   try {
