@@ -76,6 +76,7 @@ export function createOntologyService(repository: OntologyRepository) {
     createRelation(input: {
       id: string; ontologyId: string; relationTypeId: string; subjectConceptId: string;
       objectConceptId: string; confidence?: number | null; provenance?: string | null;
+      reviewStatus?: "proposed" | "approved" | "rejected" | "deprecated";
     }): OntologyRelation {
       requireOntology(input.ontologyId);
       const relationType = requireRelationType(input.relationTypeId);
@@ -95,6 +96,7 @@ export function createOntologyService(repository: OntologyRepository) {
       const concepts = repository.listConcepts(ontologyId);
       const relationTypes = repository.listRelationTypes(ontologyId);
       const relations = repository.listRelations(ontologyId);
+      const approvedRelations = relations.filter((relation) => relation.reviewStatus === "approved");
       const typeById = new Map(relationTypes.map((type) => [type.id, type]));
       const directKeys = new Set(
         relations.map((relation) => `${relation.relationTypeId}:${relation.subjectConceptId}:${relation.objectConceptId}`),
@@ -155,7 +157,7 @@ export function createOntologyService(repository: OntologyRepository) {
         });
       };
 
-      for (const relation of relations) {
+      for (const relation of approvedRelations) {
         const type = typeById.get(relation.relationTypeId)!;
         if (type.symmetric) {
           addInferred(type.id, relation.objectConceptId, relation.subjectConceptId, "symmetric", [relation.id]);
@@ -166,7 +168,7 @@ export function createOntologyService(repository: OntologyRepository) {
 
       for (const type of relationTypes.filter((item) => item.transitive)) {
         const adjacency = new Map<string, Array<{ target: string; relationId: string }>>();
-        for (const relation of relations.filter((item) => item.relationTypeId === type.id)) {
+        for (const relation of approvedRelations.filter((item) => item.relationTypeId === type.id)) {
           const list = adjacency.get(relation.subjectConceptId) ?? [];
           list.push({ target: relation.objectConceptId, relationId: relation.id });
           adjacency.set(relation.subjectConceptId, list);
