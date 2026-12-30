@@ -8,10 +8,6 @@ export default function OntologiesPage() {
   const ontologies = getOntologyService().list();
   return (
     <main className="app-shell" dir="rtl">
-      <header className="page-topbar">
-        <Link href="/" className="brand">Topics Engine</Link>
-        <nav><Link href="/">الرئيسية</Link><Link href="/quran/analytics">تحليلات القرآن</Link></nav>
-      </header>
       <section className="page-intro">
         <span className="eyebrow">ONTOLOGY MANAGEMENT</span>
         <h1>إدارة الأنطولوجيا</h1>
