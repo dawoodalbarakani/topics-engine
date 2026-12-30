@@ -8,7 +8,7 @@ type Context = { params: Promise<{ id: string; relationId: string }> };
 export async function GET(_request: Request, context: Context) {
   try {
     const { id, relationId } = await context.params;
-    return NextResponse.json({ data: getOntologyGovernanceService().listRelationEvidence(relationId) });
+    return NextResponse.json({ data: getOntologyGovernanceService().listRelationEvidence(id, relationId) });
   } catch (error) { return jsonError(error); }
 }
 
