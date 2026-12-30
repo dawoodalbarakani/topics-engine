@@ -144,6 +144,13 @@ describe("SQLite Quran repository", () => {
           firstWord: "بِسْمِ", lastWord: "الرَّحْمَٰنِ",
         },
       ]);
+      expect(repository.listSurahLexicalSimilarities(10)).toMatchObject([
+        {
+          firstSurahNumber: 1, firstSurahName: "الفاتحة",
+          secondSurahNumber: 2, secondSurahName: "البقرة",
+          sharedForms: 2, unionForms: 4, jaccardSimilarity: 0.5,
+        },
+      ]);
     } finally {
       db.$client.close();
     }
