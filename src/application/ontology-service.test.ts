@@ -39,6 +39,7 @@ describe("Ontology application service", () => {
       subjectConceptId: "mammal", objectConceptId: "animal",
     });
     expect(service.listRelationsForConcept("bio", "animal")).toHaveLength(1);
+    expect(service.listRelationsForConcept("bio", "animal")[0].reviewStatus).toBe("proposed");
   });
 
   it("rejects cross-ontology relation endpoints", () => {
