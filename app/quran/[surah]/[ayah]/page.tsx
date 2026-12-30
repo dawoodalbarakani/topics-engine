@@ -10,12 +10,10 @@ export default async function QuranAyahPage({ params }: Props) {
   const ayahNumber = Number(ayah);
   if (!Number.isInteger(surahNumber) || !Number.isInteger(ayahNumber)) notFound();
 
-  let result;
-  try {
-    result = getQuranService().getAyah(surahNumber, ayahNumber);
-  } catch {
-    notFound();
-  }
+  const result = (() => {
+    try { return getQuranService().getAyah(surahNumber, ayahNumber); }
+    catch { notFound(); }
+  })();
 
   return (
     <main dir="rtl" className="mx-auto min-h-screen w-full max-w-4xl px-4 py-10 text-right">
@@ -42,7 +40,7 @@ export default async function QuranAyahPage({ params }: Props) {
       <section className="mt-8">
         <h2 className="text-xl font-semibold">كلمات الآية وترتيبها</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          تقسيم سطحي بحسب المسافات كما ورد في النص؛ وليس تحليلاً صرفياً أو فصلاً للواصق.
+          الكلمات مرتبة بحسب ملف الكلمات المرفق. وقد تختلف بعض علامات الرسم عن نص الآية؛ لذلك لا نعيد بناء نص الآية من الكلمات.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {result.words.map((word) => (
@@ -54,8 +52,7 @@ export default async function QuranAyahPage({ params }: Props) {
         </div>
       </section>
       <footer className="mt-10 border-t border-border pt-4 text-xs leading-6 text-muted-foreground">
-        النص العثماني: مشروع تنزيل Tanzil ·
-        <a className="mr-1 underline" href="https://tanzil.net" rel="noreferrer" target="_blank">tanzil.net</a>
+        النص العثماني: ملف الآيات المرفق بالمشروع. بيانات الملف لا تتضمن توثيقاً كافياً لمصدره الأصلي.
       </footer>
     </main>
   );
