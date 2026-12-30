@@ -41,7 +41,10 @@ export function createOntologyGovernanceService(repository: GovernanceRepository
       });
       return { relationId: input.relationId, evidenceId: input.evidenceId };
     },
-    listRelationEvidence(relationId: string) { return repository.listRelationEvidence(relationId); },
+    listRelationEvidence(ontologyId: string, relationId: string) {
+      if (!repository.findRelation(ontologyId, relationId)) throw new GovernanceNotFoundError("Relation not found");
+      return repository.listRelationEvidence(relationId);
+    },
     reviewRelation(input: { ontologyId: string; relationId: string; status: ReviewStatus }, actor = "api-token") {
       if (!reviewStatuses.includes(input.status)) throw new GovernanceValidationError("Unsupported review status");
       const relation = repository.findRelation(input.ontologyId, input.relationId);
