@@ -27,16 +27,16 @@ export function runMigrations(databasePath = process.env.SQLITE_DATABASE_PATH ??
     for (const name of pending) {
       const sql = readFileSync(join(migrationsDirectory, name), "utf8");
       const apply = database.transaction(() => {
-        const statements = sql.split(";").map((statement) => statement.trim()).filter(Boolean);
-        for (const statement of statements) {
-          const addColumn = statement.match(/^ALTER\\s+TABLE\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+ADD\\s+COLUMN\\s+([A-Za-z_][A-Za-z0-9_]*)/iu);
-          if (addColumn) {
-            const [, tableName, columnName] = addColumn;
-            const columns = database.prepare('PRAGMA table_info("' + tableName + '")').all();
-            if (columns.some((column) => column.name === columnName)) continue;
+        const addColumn = sql.match(/^\\s*(ALTER\\s+TABLE\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+ADD\\s+COLUMN\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s+[^;]*)?;)/iu);
+        let migrationSql = sql;
+        if (addColumn) {
+          const [, alterStatement, tableName, columnName] = addColumn;
+          const columns = database.prepare('PRAGMA table_info("' + tableName + '")').all();
+          if (columns.some((column) => column.name === columnName)) {
+            migrationSql = sql.slice(alterStatement.length);
           }
-          database.exec(statement);
         }
+        if (migrationSql.trim()) database.exec(migrationSql);
         database.prepare("INSERT INTO schema_migrations (name) VALUES (?)").run(name);
       });
       apply();
