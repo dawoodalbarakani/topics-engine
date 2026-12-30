@@ -57,7 +57,7 @@ CREATE TABLE ontology_relations (
   FOREIGN KEY(ontology_id, subject_concept_id)
     REFERENCES ontology_concepts(ontology_id, id) ON DELETE RESTRICT,
   FOREIGN KEY(ontology_id, object_concept_id)
-    REFERENCES ontology_concepts(ontology_id, id) ON DELETE RESTRICT,
+    REFERENCES ontology_concepts(ontology_id, id) ON DELETE RESTRICT
 );
 
 CREATE INDEX ontology_relations_subject_idx ON ontology_relations(ontology_id, subject_concept_id);
