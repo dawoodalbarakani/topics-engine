@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAyahNumberMarker, parseVerseRecords, parseWordRecords } from "./import-quran-json.mjs";
+import { buildRepeatedNgrams, isAyahNumberMarker, parseVerseRecords, parseWordRecords } from "./import-quran-json.mjs";
 
 const surahs = [{ surahNumber: 1, ayahCount: 2 }];
 
@@ -35,6 +35,19 @@ describe("uploaded Quran JSON import", () => {
     expect(result.words).toHaveLength(4);
     expect(result.markerCount).toBe(2);
     expect(result.words[0].sourceLocation).toBe("1:1:1");
+  });
+
+  it("finds repeated contiguous word sequences without crossing ayah boundaries", () => {
+    const words = [
+      { surahNumber: 1, ayahNumber: 1, wordIndex: 1, textUthmani: "قُلْ", searchText: "قل" },
+      { surahNumber: 1, ayahNumber: 1, wordIndex: 2, textUthmani: "هُوَ", searchText: "هو" },
+      { surahNumber: 1, ayahNumber: 2, wordIndex: 1, textUthmani: "قُلْ", searchText: "قل" },
+      { surahNumber: 1, ayahNumber: 2, wordIndex: 2, textUthmani: "هُوَ", searchText: "هو" },
+    ];
+    const patterns = buildRepeatedNgrams(words, 2, 2);
+    expect(patterns).toHaveLength(1);
+    expect(patterns[0].normalizedSequence).toBe("قل هو");
+    expect(patterns[0].occurrences).toHaveLength(2);
   });
 
   it("rejects a marker that does not match the ayah number", () => {
