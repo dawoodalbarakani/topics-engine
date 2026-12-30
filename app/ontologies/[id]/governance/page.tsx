@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getOntologyGovernanceService, getOntologyService } from "@/src/db/runtime";
-import { GovernanceWorkspace } from "./governance-workspace";
+import { GovernanceWorkspace } from "../governance-workspace";
 
 type Props = { params: Promise<{ id: string }> };
 export const dynamic = "force-dynamic";
