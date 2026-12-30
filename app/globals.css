@@ -220,7 +220,7 @@ body { background: var(--admin-bg); color: var(--admin-text); font-family: Arial
 .sidebar-bottom { margin-top: auto; display: grid; grid-template-columns: 9px 1fr; align-items: center; gap: 7px 9px; padding: 13px 12px; border: 1px solid var(--admin-border); border-radius: 10px; color: var(--admin-text); font-size: 11px; }
 .sidebar-bottom small { grid-column: 2; color: var(--admin-muted); font-size: 10px; }
 .system-indicator, .header-environment i { width: 7px; height: 7px; border-radius: 50%; background: #31b981; box-shadow: 0 0 0 3px #31b98120; }
-.admin-main { min-height: 100vh; margin-left: 264px; display: flex; flex-direction: column; }
+.admin-main { min-height: 100vh; margin-right: 264px; display: flex; flex-direction: column; }
 .admin-header { position: sticky; z-index: 30; top: 0; height: 66px; flex: 0 0 66px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 30px; background: color-mix(in srgb,var(--admin-bg) 90%,transparent); border-bottom: 1px solid var(--admin-border); backdrop-filter: blur(14px); }
 .header-leading,.header-actions { display: flex; align-items: center; gap: 14px; }
 .header-breadcrumb { display: flex; align-items: center; gap: 10px; font-size: 12px; }
