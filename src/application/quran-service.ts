@@ -32,7 +32,7 @@ export function createQuranService(db: ReturnType<typeof createSqliteDatabase>) 
     },
     analyzeSequence(query: string, limit = 100) {
       const normalized = normalizeQuranSearchText(query);
-      const tokens = normalized.split(/\\s+/u).filter(Boolean).slice(0, 6);
+      const tokens = normalized.split(/\s+/u).filter(Boolean).slice(0, 6);
       if (!tokens.length) return { query: normalized, tokens, totalOccurrences: 0, surahDistribution: [], occurrences: [] };
       return { query: normalized, tokens, ...repository.analyzeSequence(tokens, Math.max(1, Math.min(limit, 100))) };
     },
