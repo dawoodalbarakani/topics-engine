@@ -68,7 +68,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <section className="nav-group" key={group.title}>
             <p className="nav-group-title">{group.title}</p>
             {group.items.map((item) => {
-              const active = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(item.href + "/");
+              const active = item.href === "/" ? pathname === "/" : item.href === "/quran"
+                ? pathname === "/quran" || /^\\/quran\\/\\d+/.test(pathname)
+                : pathname === item.href || pathname.startsWith(item.href + "/");
               return (
                 <Link
                   key={item.href}
@@ -107,7 +109,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
         </header>
-        <main className="admin-content">{children}</main>
+        <div className="admin-content">{children}</div>
         <footer className="admin-footer"><span>Topics Engine</span><span>محرك مستقل للموضوعات والمعرفة</span></footer>
       </div>
     </div>
