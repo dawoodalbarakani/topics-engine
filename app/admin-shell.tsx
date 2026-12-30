@@ -69,7 +69,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <p className="nav-group-title">{group.title}</p>
             {group.items.map((item) => {
               const active = item.href === "/" ? pathname === "/" : item.href === "/quran"
-                ? pathname === "/quran" || /^\\/quran\\/\\d+/.test(pathname)
+                ? pathname === "/quran" || (pathname.startsWith("/quran/") && !pathname.startsWith("/quran/analytics") && !pathname.startsWith("/quran/patterns"))
                 : pathname === item.href || pathname.startsWith(item.href + "/");
               return (
                 <Link
