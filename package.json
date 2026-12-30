@@ -22,8 +22,9 @@
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate --config drizzle.sqlite.config.ts",
     "db:migrate": "node scripts/migrate.mjs",
-    "quran:import": "node scripts/import-quran.mjs",
-    "topics:link-ayahs": "node scripts/import-topic-ayah-links.mjs"
+    "quran:import": "node scripts/import-quran-json.mjs",
+    "topics:link-ayahs": "node scripts/import-topic-ayah-links.mjs",
+    "quran:import-tanzil": "node scripts/import-quran.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",
