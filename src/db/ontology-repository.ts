@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { and, asc, eq, or } from "drizzle-orm";
 import type {
   Ontology, OntologyConcept, OntologyRelation, OntologyRelationType,
@@ -60,7 +61,14 @@ export function createSqliteOntologyRepository(db: SqliteDatabase): OntologyRepo
         .orderBy(asc(sqliteSchema.ontologyRelationTypes.code)).all();
     },
     createRelation(value) {
-      db.insert(sqliteSchema.ontologyRelations).values(value).run();
+      db.transaction((tx) => {
+        tx.insert(sqliteSchema.ontologyRelations).values(value).run();
+        tx.insert(sqliteSchema.ontologyAuditLog).values({
+          id: randomUUID(), ontologyId: value.ontologyId, resourceType: "relation",
+          resourceId: value.id, action: "created", actor: "api-token",
+          beforeJson: null, afterJson: JSON.stringify(value), createdAt: value.createdAt,
+        }).run();
+      });
     },
     listRelations(ontologyId) {
       return db.select().from(sqliteSchema.ontologyRelations)
