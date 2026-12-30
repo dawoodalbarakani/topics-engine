@@ -86,18 +86,18 @@ describe("Ontology application service", () => {
       id: "related", ontologyId: "graph", code: "related_to", label: "مرتبط بـ", symmetric: true,
     });
     service.createRelation({
-      id: "r1", ontologyId: "graph", relationTypeId: "is-a", subjectConceptId: "a", objectConceptId: "b",
+      id: "r1", ontologyId: "graph", relationTypeId: "is-a", subjectConceptId: "a", objectConceptId: "b",, reviewStatus: "approved"
       provenance: "curated",
     });
     service.createRelation({
-      id: "r2", ontologyId: "graph", relationTypeId: "is-a", subjectConceptId: "b", objectConceptId: "c",
+      id: "r2", ontologyId: "graph", relationTypeId: "is-a", subjectConceptId: "b", objectConceptId: "c",, reviewStatus: "approved"
       provenance: "curated",
     });
     service.createRelation({
-      id: "r3", ontologyId: "graph", relationTypeId: "has-part", subjectConceptId: "a", objectConceptId: "b",
+      id: "r3", ontologyId: "graph", relationTypeId: "has-part", subjectConceptId: "a", objectConceptId: "b",, reviewStatus: "approved"
     });
     service.createRelation({
-      id: "r4", ontologyId: "graph", relationTypeId: "related", subjectConceptId: "b", objectConceptId: "c",
+      id: "r4", ontologyId: "graph", relationTypeId: "related", subjectConceptId: "b", objectConceptId: "c",, reviewStatus: "approved"
     });
 
     const graph = service.getGraph("graph");
