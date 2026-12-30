@@ -2,6 +2,10 @@ import { normalizeQuranSearchText } from "../domain/quran";
 import { createSqliteQuranRepository } from "../db/quran-repository";
 import type { createSqliteDatabase } from "../db/client";
 
+export class QuranSequenceQueryError extends Error {
+  constructor() { super("Sequence analysis requires between 2 and 6 words"); this.name = "QuranSequenceQueryError"; }
+}
+
 export class QuranAyahNotFoundError extends Error {
   constructor(surah: number, ayah: number) {
     super(`Quran ayah ${surah}:${ayah} was not found`);
@@ -33,7 +37,7 @@ export function createQuranService(db: ReturnType<typeof createSqliteDatabase>) 
     analyzeSequence(query: string, limit = 100) {
       const normalized = normalizeQuranSearchText(query);
       const tokens = normalized.split(/\s+/u).filter(Boolean).slice(0, 6);
-      if (!tokens.length) return { query: normalized, tokens, totalOccurrences: 0, surahDistribution: [], occurrences: [] };
+      if (tokens.length < 2 || tokens.length > 6) throw new QuranSequenceQueryError();
       return { query: normalized, tokens, ...repository.analyzeSequence(tokens, Math.max(1, Math.min(limit, 100))) };
     },
     listAyahsForTopic(topicId: string) {
