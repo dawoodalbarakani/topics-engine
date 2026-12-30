@@ -39,7 +39,7 @@ export class TopicDomainError extends Error {
 }
 
 function requiredText(value: string, field: string): string {
-  const normalized = value.trim().replace(/\\s+/gu, " ");
+  const normalized = value.trim().replace(/\s+/gu, " ");
   if (!normalized) throw new TopicDomainError(`${field} is required`);
   return normalized;
 }
@@ -52,13 +52,21 @@ function normalizeLanguage(language: string): string {
   return value.toLowerCase();
 }
 
+function copyDate(date: Date): Date {
+  const copy = new Date(date.getTime());
+  if (Number.isNaN(copy.getTime())) throw new TopicDomainError("Date is invalid");
+  return copy;
+}
+
 export function createTopic(input: CreateTopicInput): Topic {
   const id = requiredText(input.id, "Topic ID");
   const name = requiredText(input.name, "Topic name");
   const language = normalizeLanguage(input.language);
-  const now = input.now ? new Date(input.now) : new Date();
+  const now = input.now ? copyDate(input.now) : new Date();
 
-  if (Number.isNaN(now.getTime())) throw new TopicDomainError("Creation date is invalid");
+  if (input.description != null && typeof input.description !== "string") {
+    throw new TopicDomainError("Description must be a string");
+  }
 
   return {
     id,
@@ -67,23 +75,31 @@ export function createTopic(input: CreateTopicInput): Topic {
     aliases: [],
     description: input.description?.trim() || null,
     createdAt: now,
-    updatedAt: now,
+    updatedAt: new Date(now.getTime()),
     archivedAt: null,
   };
 }
 
-export function addTopicName(topic: Topic, input: { language: string; value: string; preferred?: boolean }, now = new Date()): Topic {
+export function addTopicName(
+  topic: Topic,
+  input: { language: string; value: string; preferred?: boolean },
+  now = new Date(),
+): Topic {
   assertEditable(topic);
   const language = normalizeLanguage(input.language);
   const value = requiredText(input.value, "Topic name");
-  const names = topic.names.filter((name) => !(name.language === language && name.preferred && input.preferred));
-  const duplicate = names.some((name) => name.language === language && name.value.toLocaleLowerCase() === value.toLocaleLowerCase());
+  const names = topic.names.filter(
+    (name) => !(name.language === language && name.preferred && input.preferred),
+  );
+  const duplicate = names.some(
+    (name) => name.language === language && name.value.toLocaleLowerCase() === value.toLocaleLowerCase(),
+  );
   if (duplicate) throw new TopicDomainError("Topic name already exists for this language");
 
   return {
     ...topic,
     names: [...names, { language, value, preferred: input.preferred ?? false }],
-    updatedAt: new Date(now),
+    updatedAt: copyDate(now),
   };
 }
 
@@ -91,28 +107,28 @@ export function addTopicAlias(topic: Topic, input: TopicAlias, now = new Date())
   assertEditable(topic);
   const language = normalizeLanguage(input.language);
   const value = requiredText(input.value, "Alias");
-  const duplicate = topic.aliases.some((alias) =>
-    alias.language === language && alias.value.toLocaleLowerCase() === value.toLocaleLowerCase()
+  const duplicate = topic.aliases.some(
+    (alias) => alias.language === language && alias.value.toLocaleLowerCase() === value.toLocaleLowerCase(),
   );
   if (duplicate) throw new TopicDomainError("Topic alias already exists for this language");
 
   return {
     ...topic,
     aliases: [...topic.aliases, { ...input, language, value }],
-    updatedAt: new Date(now),
+    updatedAt: copyDate(now),
   };
 }
 
 export function activateTopic(topic: Topic, now = new Date()): Topic {
   if (topic.status !== "draft") throw new TopicDomainError("Only draft topics can be activated");
   if (topic.names.length === 0) throw new TopicDomainError("A topic must have at least one name");
-  return { ...topic, status: "active", updatedAt: new Date(now) };
+  return { ...topic, status: "active", updatedAt: copyDate(now) };
 }
 
 export function archiveTopic(topic: Topic, now = new Date()): Topic {
   if (topic.status !== "active") throw new TopicDomainError("Only active topics can be archived");
-  const archivedAt = new Date(now);
-  return { ...topic, status: "archived", archivedAt, updatedAt: archivedAt };
+  const archivedAt = copyDate(now);
+  return { ...topic, status: "archived", archivedAt, updatedAt: new Date(archivedAt.getTime()) };
 }
 
 function assertEditable(topic: Topic): void {

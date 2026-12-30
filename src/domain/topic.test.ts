@@ -11,13 +11,14 @@ import {
 const fixedDate = new Date("2026-12-30T00:00:00.000Z");
 
 describe("createTopic", () => {
-  it("creates a draft topic with a stable supplied ID and preferred name", () => {
+  it("creates a draft topic with a stable supplied ID and normalized preferred name", () => {
     const topic = createTopic({ id: "topic-001", name: "  Climate   Change ", language: "en", now: fixedDate });
 
     expect(topic.id).toBe("topic-001");
     expect(topic.status).toBe("draft");
     expect(topic.names).toEqual([{ language: "en", value: "Climate Change", preferred: true }]);
     expect(topic.createdAt).toEqual(fixedDate);
+    expect(topic.createdAt).not.toBe(topic.updatedAt);
   });
 
   it("rejects a blank topic ID", () => {
@@ -45,6 +46,13 @@ describe("topic names and aliases", () => {
     const topic = createTopic({ id: "t-1", name: "Climate", language: "en", now: fixedDate });
     expect(() => addTopicName(topic, { language: "en", value: " climate " }, fixedDate))
       .toThrowError("Topic name already exists for this language");
+  });
+
+  it("allows replacing the preferred name in a language", () => {
+    const topic = createTopic({ id: "t-1", name: "Climate", language: "en", now: fixedDate });
+    const updated = addTopicName(topic, { language: "en", value: "Climate science", preferred: true }, fixedDate);
+
+    expect(updated.names).toEqual([{ language: "en", value: "Climate science", preferred: true }]);
   });
 
   it("adds a typed alias", () => {
