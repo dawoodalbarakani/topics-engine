@@ -380,7 +380,6 @@ export const sqliteSchema = {
   topics, topicNames, topicAliases, taxonomies, taxonomyNodes, taxonomyNodeTopics,
   ontologies, ontologyConcepts, ontologyRelationTypes, ontologyRelations,
   ontologyEvidenceSources, ontologyRelationEvidence, ontologyAuditLog,
-  ontologyEvidenceSources, ontologyRelationEvidence, ontologyAuditLog,
   quranSources, quranSurahs, quranAyahs, quranWords, topicAyahs,
   quranWordNgrams, quranWordNgramOccurrences,
 };
