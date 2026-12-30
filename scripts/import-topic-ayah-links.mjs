@@ -49,10 +49,10 @@ try {
         skippedEmpty += 1;
         continue;
       }
-      for (const rawReference of topic.ayahs.split(",")) {
-        const reference = rawReference.trim();
-        const match = /^(\d{1,3}):(\d{1,3})$/u.exec(reference);
-        if (!match) { invalidReferences += 1; continue; }
+      const references = [...topic.ayahs.matchAll(/(\d{1,3})\s*:\s*(\d{1,3})/gu)];
+      if (references.length === 0) { invalidReferences += 1; continue; }
+      for (const match of references) {
+        const reference = match[0].trim();
         const surah = Number(match[1]);
         const ayah = Number(match[2]);
         if (!ayahExists.get(surah, ayah)) { missingAyahs += 1; continue; }
