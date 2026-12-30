@@ -276,7 +276,7 @@ export const topicAyahs = sqliteTable(
     surahNumber: integer("surah_number").notNull(),
     ayahNumber: integer("ayah_number").notNull(),
     sourceReference: text("source_reference"),
-    createdAt: text("created_at").notNull(),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   },
   (table) => [
     foreignKey({
