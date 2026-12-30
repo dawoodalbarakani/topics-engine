@@ -104,12 +104,18 @@ try {
       topicsImported += Number(created.changes);
 
       const names = extractNames(row, columns, topicId);
-      names.forEach((name, index) => {
-        if (nameExists.get(topicId, name.language, name.value)) return;
+      const preferredLanguages = new Set();
+      names.forEach((name) => {
+        if (nameExists.get(topicId, name.language, name.value)) {
+          preferredLanguages.add(name.language);
+          return;
+        }
+        const preferred = preferredLanguages.has(name.language) ? 0 : 1;
         const result = insertName.run(
-          randomUUID(), topicId, name.language, name.value, index === 0 ? 1 : 0, now,
+          randomUUID(), topicId, name.language, name.value, preferred, now,
         );
         namesImported += Number(result.changes);
+        preferredLanguages.add(name.language);
       });
 
       const parentValues = parentColumns.map((column) => [column, row[column]]);
