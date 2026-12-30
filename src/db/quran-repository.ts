@@ -106,7 +106,6 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
       // Keep the query fully parameterized. Each token is matched against the
       // indexed pattern_text column and every join enforces same-ayah adjacency.
       const joins = target.slice(1).map((_, offset) => {
-        const previous = offset;
         const current = offset + 1;
         return `INNER JOIN quran_words w${current}
           ON w${current}.surah_number = w0.surah_number
@@ -135,10 +134,11 @@ export function createSqliteQuranRepository(db: SqliteDatabase) {
           a.global_index AS globalIndex,
           a.text_uthmani AS ayahText,
           s.name_arabic AS surahName
-        ${fromAndWhere}
+        ${`FROM quran_words w0\n        ${joins}`}
         INNER JOIN quran_ayahs a
           ON a.surah_number = w0.surah_number AND a.ayah_number = w0.ayah_number
         INNER JOIN quran_surahs s ON s.surah_number = w0.surah_number
+        WHERE w0.pattern_text = ?
         ORDER BY a.global_index, w0.word_index
         LIMIT ?
       `).all(...params, limit) as Array<{
