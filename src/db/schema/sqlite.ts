@@ -195,7 +195,7 @@ export const ontologyRelations = sqliteTable(
       foreignColumns: [ontologyConcepts.ontologyId, ontologyConcepts.id],
       name: "ontology_relations_object_same_ontology_fk",
     }),
-    check("ontology_relations_confidence_range", sql`${"${table.confidence} IS NULL OR (${table.confidence} >= 0 AND ${table.confidence} <= 1)"}`),
+    check("ontology_relations_confidence_range", sql`${table.confidence} IS NULL OR (${table.confidence} >= 0 AND ${table.confidence} <= 1)`),
     uniqueIndex("ontology_relations_triple_unique").on(
       table.ontologyId, table.relationTypeId, table.subjectConceptId, table.objectConceptId,
     ),
