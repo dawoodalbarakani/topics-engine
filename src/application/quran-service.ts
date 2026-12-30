@@ -29,6 +29,14 @@ export function createQuranService(db: ReturnType<typeof createSqliteDatabase>) 
       if (!normalized) return [];
       return repository.searchWords(normalized, Math.max(1, Math.min(limit, 100)));
     },
+    analytics(limit = 30) {
+      const boundedLimit = Math.max(1, Math.min(100, Math.trunc(limit)));
+      return {
+        overview: repository.getCorpusOverview(),
+        frequentWords: repository.listFrequentWords(boundedLimit),
+        surahs: repository.listSurahProfiles(),
+      };
+    },
     wordFrequency(word: string) {
       const normalized = normalizeQuranSearchText(word);
       if (!normalized || normalized.includes(" ")) throw new QuranSequenceQueryError();
