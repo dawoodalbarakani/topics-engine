@@ -1,4 +1,4 @@
-import { asc, eq, or } from "drizzle-orm";
+import { and, asc, eq, or } from "drizzle-orm";
 import type {
   Ontology, OntologyConcept, OntologyRelation, OntologyRelationType,
 } from "../domain/ontology";
@@ -63,12 +63,14 @@ export function createSqliteOntologyRepository(db: SqliteDatabase): OntologyRepo
     },
     listRelationsForConcept(ontologyId, conceptId) {
       return db.select().from(sqliteSchema.ontologyRelations)
-        .where(or(
-          eq(sqliteSchema.ontologyRelations.subjectConceptId, conceptId),
-          eq(sqliteSchema.ontologyRelations.objectConceptId, conceptId),
+        .where(and(
+          eq(sqliteSchema.ontologyRelations.ontologyId, ontologyId),
+          or(
+            eq(sqliteSchema.ontologyRelations.subjectConceptId, conceptId),
+            eq(sqliteSchema.ontologyRelations.objectConceptId, conceptId),
+          ),
         ))
-        .all()
-        .filter((relation) => relation.ontologyId === ontologyId);
+        .all();
     },
   };
 }
