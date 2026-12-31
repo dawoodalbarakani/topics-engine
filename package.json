@@ -31,7 +31,8 @@
     "db:restore": "node scripts/restore-database.mjs",
     "db:backup": "node scripts/backup-database.mjs",
     "db:backup:prune": "node scripts/prune-database-backups.mjs",
-    "db:backup:test-restore": "node scripts/test-restore-latest.mjs"
+    "db:backup:test-restore": "node scripts/test-restore-latest.mjs",
+    "db:backup:cycle": "node scripts/backup-cycle.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",
