@@ -30,7 +30,7 @@ export default function DatabasePage() {
         <div>
           <span className="page-eyebrow">DATABASE OPERATIONS</span>
           <h1>مركز عمليات قاعدة البيانات</h1>
-          <p>مراقبة جاهزية SQLite وسلامة الملف وحالة الترحيلات. العمليات الحساسة غير متاحة عبر واجهات عامة.</p>
+          <p>مراقبة جاهزية SQLite وسلامة الملف وحالة الترحيلات والنسخ الاحتياطي. المصادقة معطلة مؤقتًا في بيئة التطوير.</p>
         </div>
         <div className="welcome-symbol" aria-hidden="true"><span>▤</span><i /><b /></div>
       </section>
