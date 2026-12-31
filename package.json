@@ -30,7 +30,8 @@
     "topics:quran:import": "node scripts/import-topics-quran.mjs",
     "db:restore": "node scripts/restore-database.mjs",
     "db:backup": "node scripts/backup-database.mjs",
-    "db:backup:prune": "node scripts/prune-database-backups.mjs"
+    "db:backup:prune": "node scripts/prune-database-backups.mjs",
+    "db:backup:test-restore": "node scripts/test-restore-latest.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",
