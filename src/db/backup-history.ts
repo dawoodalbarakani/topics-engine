@@ -38,7 +38,7 @@ export async function createStoredDatabaseBackup(
   };
 
   writeFileSync(destination, backupBytes, { flag: "wx" });
-  const temporaryManifest = join(directory, `.${filename}.${crypto.randomUUID()}.tmp`);
+  const temporaryManifest = join(directory, `.${filename}.${randomUUID()}.tmp`);
   try {
     writeFileSync(temporaryManifest, JSON.stringify(record, null, 2), { flag: "wx" });
     renameSync(temporaryManifest, manifestPath);
