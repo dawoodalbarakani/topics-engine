@@ -102,3 +102,24 @@ pnpm db:backup:test-restore
 ```
 
 The command selects the newest checksum-valid snapshot, copies it into an isolated temporary directory, opens it read-only, and checks SQLite integrity plus exact migration compatibility. It removes the temporary database afterward. Schedule this after the daily backup (for example, weekly); it never replaces the live database. Keep operation logs and backup files on persistent storage.
+
+
+### Backup alerts and scheduled recovery checks
+
+Run the complete operational cycle from one external scheduler:
+
+```bash
+pnpm db:backup:cycle
+```
+
+The cycle creates a verified backup, prunes checksum-verified expired snapshots, then performs an isolated restore drill against the newest valid snapshot. It stops at the first failed step, records the outcome in `operations.jsonl`, exits non-zero, and optionally posts a failure-only JSON notification to `SQLITE_BACKUP_ALERT_WEBHOOK`. Configure a trusted HTTPS endpoint and keep its URL out of source control.
+
+The status endpoint reports backup-volume total/free/used bytes and alert indicators. Defaults flag a missing or older-than-26-hour backup, invalid/orphaned snapshots, a failed latest operation, and volume usage at or above 90%. Tune with `SQLITE_BACKUP_ALERT_MAX_AGE_HOURS` and `SQLITE_BACKUP_ALERT_DISK_PERCENT`. Filesystem capacity may be unavailable for some network or virtual mounts; capacity is then reported as unknown.
+
+Example daily cycle at 02:15:
+
+```cron
+15 2 * * * cd /app && pnpm db:backup:cycle >> /app/data/backup-cycle.log 2>&1
+```
+
+The cycle requires persistent database and backup directories and exactly one scheduler instance. The webhook reports pipeline failures only; it does not transmit database content or backup files.
