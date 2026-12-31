@@ -89,3 +89,16 @@ For a single-instance Coolify deployment, configure a host/container scheduler (
 ```
 
 Do not start an in-process scheduler in every Next.js worker: multiple replicas could run duplicate jobs. Ensure the scheduler runs exactly once, and mount both `SQLITE_DATABASE_PATH` and `SQLITE_BACKUP_DIRECTORY` on persistent storage. Test scheduled backups and restores before relying on them for disaster recovery.
+
+
+### Backup monitoring and restore drills
+
+The database operations screen exposes a read-only backup status endpoint at `/api/database/backup-status`: valid backup count, aggregate size, latest backup age, invalid/orphaned snapshot count, retention settings, and recent operation outcomes. The append-only `operations.jsonl` file is stored beside backup snapshots; protect and persist this directory.
+
+Run a restore drill without touching the live database:
+
+```bash
+pnpm db:backup:test-restore
+```
+
+The command selects the newest checksum-valid snapshot, copies it into an isolated temporary directory, opens it read-only, and checks SQLite integrity plus exact migration compatibility. It removes the temporary database afterward. Schedule this after the daily backup (for example, weekly); it never replaces the live database. Keep operation logs and backup files on persistent storage.
