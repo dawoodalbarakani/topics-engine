@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { isMutationAuthorized, unauthorizedResponse } from "@/src/api/http";
 import { createStoredDatabaseBackup } from "@/src/db/backup-history";
+import { recordBackupOperation } from "@/src/db/backup-operations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
