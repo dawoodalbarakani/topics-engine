@@ -1,6 +1,7 @@
 import { statSync } from "node:fs";
 import { resolve } from "node:path";
 import { getDatabaseHealth } from "@/src/db/health";
+import { DatabaseBackupAction } from "./backup-action";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +51,8 @@ export default function DatabasePage() {
           <article className="workspace-card"><div className="workspace-card-top"><span className="workspace-icon">⬡</span><span className="workspace-code">HEALTH API</span></div><h3>واجهة فحص الجاهزية</h3><p>تعرض حالة قاعدة البيانات دون تخزين مؤقت، وتعيد HTTP 503 عند عدم الجاهزية.</p><a className="workspace-link" href="/api/health">فتح نتيجة الفحص ←</a></article>
         </div>
       </section>
+
+      <DatabaseBackupAction />
 
       <section className="quick-note">
         <span className="quick-note-icon">!</span>
