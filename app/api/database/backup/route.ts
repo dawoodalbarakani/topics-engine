@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { isMutationAuthorized, unauthorizedResponse } from "@/src/api/http";
-import { createDatabaseBackup } from "@/src/db/backup";
+import { createStoredDatabaseBackup } from "@/src/db/backup-history";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -7,15 +9,17 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   if (!isMutationAuthorized(request)) return unauthorizedResponse();
   try {
-    const backup = await createDatabaseBackup();
-    const date = new Date().toISOString().replace(/[:.]/g, "-");
+    const record = await createStoredDatabaseBackup();
+    const directory = resolve(process.env.SQLITE_BACKUP_DIRECTORY ?? "./data/backups");
+    const backup = readFileSync(join(directory, record.filename));
     return new Response(new Uint8Array(backup), {
       status: 200,
       headers: {
         "Content-Type": "application/vnd.sqlite3",
-        "Content-Disposition": `attachment; filename="topics-engine-${date}.sqlite"`,
+        "Content-Disposition": `attachment; filename="${record.filename}"`,
         "Content-Length": String(backup.byteLength),
         "Cache-Control": "no-store",
+        "X-Backup-SHA256": record.sha256,
       },
     });
   } catch {
