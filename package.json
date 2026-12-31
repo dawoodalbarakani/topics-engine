@@ -27,7 +27,8 @@
     "quran:import-tanzil": "node scripts/import-quran.mjs",
     "topics:import-legacy": "node scripts/import-legacy-topics.mjs",
     "quran:verify": "node scripts/verify-quran.mjs",
-    "topics:quran:import": "node scripts/import-topics-quran.mjs"
+    "topics:quran:import": "node scripts/import-topics-quran.mjs",
+    "db:restore": "node scripts/restore-database.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",
