@@ -63,3 +63,29 @@ pnpm lint
 pnpm test
 pnpm build
 ```
+
+
+### Scheduled SQLite backups and retention
+
+Create and verify a persistent online backup:
+
+```bash
+pnpm db:backup
+```
+
+Prune only checksum-verified backups according to the configured policy:
+
+```bash
+pnpm db:backup:prune
+```
+
+Defaults are 30 days and 30 backups (`SQLITE_BACKUP_RETENTION_DAYS`, `SQLITE_BACKUP_RETENTION_MAX`). The newest checksum-valid backup is always retained, even when it is older than the age limit. Files with missing or mismatched checksums are ignored rather than automatically deleted. The in-app backup history also excludes checksum-mismatched files.
+
+For a single-instance Coolify deployment, configure a host/container scheduler (cron or Coolify Scheduled Tasks) to run the backup daily and pruning after it. Example crontab, adjusted to the actual persistent application path:
+
+```cron
+15 2 * * * cd /app && pnpm db:backup >> /app/data/backup-cron.log 2>&1
+45 2 * * * cd /app && pnpm db:backup:prune >> /app/data/backup-cron.log 2>&1
+```
+
+Do not start an in-process scheduler in every Next.js worker: multiple replicas could run duplicate jobs. Ensure the scheduler runs exactly once, and mount both `SQLITE_DATABASE_PATH` and `SQLITE_BACKUP_DIRECTORY` on persistent storage. Test scheduled backups and restores before relying on them for disaster recovery.
