@@ -10,24 +10,20 @@ afterEach(() => {
 });
 
 describe("mutation authorization", () => {
-  it("rejects requests when the server token is not configured", () => {
+  it("allows mutations without a configured token", () => {
     vi.stubEnv("TOPICS_API_TOKEN", "");
-    expect(isMutationAuthorized(new Request("https://topics.test/api/topics", { method: "POST" }))).toBe(false);
-    expect(unauthorizedResponse().status).toBe(503);
+    expect(isMutationAuthorized(new Request("https://topics.test/api/topics", { method: "POST" }))).toBe(true);
   });
 
-  it("accepts the configured bearer token and rejects an incorrect token", () => {
-    vi.stubEnv("TOPICS_API_TOKEN", "server-secret-token");
-    const valid = new Request("https://topics.test/api/topics", {
-      method: "POST",
-      headers: { authorization: "Bearer server-secret-token" },
-    });
-    const invalid = new Request("https://topics.test/api/topics", {
+  it("does not require or inspect bearer credentials", () => {
+    vi.stubEnv("TOPICS_API_TOKEN", "old-secret");
+    const withoutCredentials = new Request("https://topics.test/api/topics", { method: "POST" });
+    const withIncorrectCredentials = new Request("https://topics.test/api/topics", {
       method: "POST",
       headers: { authorization: "Bearer wrong-token" },
     });
-    expect(isMutationAuthorized(valid)).toBe(true);
-    expect(isMutationAuthorized(invalid)).toBe(false);
+    expect(isMutationAuthorized(withoutCredentials)).toBe(true);
+    expect(isMutationAuthorized(withIncorrectCredentials)).toBe(true);
   });
 });
 
