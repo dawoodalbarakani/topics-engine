@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statfsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { listDatabaseBackups } from "./backup-history";
 
@@ -50,11 +50,27 @@ export function getBackupOperationsStatus(directory = directoryPath()) {
   const operations = readBackupOperations(20, root);
   const latest = backups[0] ?? null;
   const latestAgeMs = latest ? Math.max(0, Date.now() - Date.parse(latest.createdAt)) : null;
+  let storage: { totalBytes: number; freeBytes: number; usedBytes: number; usedPercent: number } | null = null;
+  try {
+    const fs = statfsSync(root);
+    const totalBytes = Number(fs.blocks) * Number(fs.bsize);
+    const freeBytes = Number(fs.bavail) * Number(fs.bsize);
+    storage = { totalBytes, freeBytes, usedBytes: Math.max(0, totalBytes - freeBytes), usedPercent: totalBytes > 0 ? Math.round(((totalBytes - freeBytes) / totalBytes) * 10000) / 100 : 0 };
+  } catch { /* Filesystem statistics may be unavailable on mounted volumes. */ }
+  const maxAgeHours = Number(process.env.SQLITE_BACKUP_ALERT_MAX_AGE_HOURS ?? 26);
+  const maxDiskPercent = Number(process.env.SQLITE_BACKUP_ALERT_DISK_PERCENT ?? 90);
+  const alerts: string[] = [];
+  if (latestAgeMs === null || latestAgeMs > maxAgeHours * 3600000) alerts.push("backup_stale_or_missing");
+  if (invalidOrOrphan > 0) alerts.push("invalid_or_orphan_backups");
+  if (storage && storage.usedPercent >= maxDiskPercent) alerts.push("backup_volume_space_critical");
+  if (operations[0]?.status === "failure") alerts.push("last_backup_operation_failed");
   return {
     backupCount: backups.length,
     totalBytes: backups.reduce((sum, item) => sum + item.sizeBytes, 0),
     latestBackup: latest,
     latestAgeMs,
+    storage,
+    alerts,
     invalidOrOrphan,
     operations,
     lastOperation: operations[0] ?? null,
