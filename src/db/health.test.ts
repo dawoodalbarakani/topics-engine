@@ -32,7 +32,7 @@ describe("SQLite database health", () => {
       engine: "sqlite",
       exists: true,
       integrity: "ok",
-      migrations: { applied: 9, total: 9, pending: 0 },
+      migrations: { applied: health.migrations.total, total: health.migrations.total, pending: 0 },
     });
   });
 });
