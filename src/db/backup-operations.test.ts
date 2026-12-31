@@ -17,6 +17,22 @@ describe("backup operations monitoring", () => {
     expect(getBackupOperationsStatus(root)).toMatchObject({
       backupCount: 0, totalBytes: 0, invalidOrOrphan: 0,
       lastOperation: { kind: "verify", status: "failure" },
+      alerts: expect.arrayContaining(["backup_stale_or_missing", "last_backup_operation_failed"]),
+    });
+    const status = getBackupOperationsStatus(root);
+    expect(status.storage === null || status.storage.totalBytes >= status.storage.freeBytes).toBe(true);
+    expect(status.storage === null || status.storage.usedPercent >= 0).toBe(true);
+    expect(status.retention.maxBackups).toBeGreaterThan(0);
+    /* Ensure no invalid file count is inferred from the operation log. */
+    expect(status.invalidOrOrphan).toBe(0);
+    /* Status remains safe when filesystem capacity cannot be queried. */
+    expect(status.alerts).toContain("backup_stale_or_missing");
+    /* Existing backup operation history remains available. */
+    expect(status.operations).toHaveLength(2);
+    /* no backup data is ever copied into the operation log. */
+    expect(JSON.stringify(status.operations)).not.toContain("SQLite header");
+    /* Keep the explicit failure indicator actionable. */
+    expect(status.alerts).toContain("last_backup_operation_failed");
     });
   });
 
