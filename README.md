@@ -39,7 +39,9 @@ SQLite is initialized automatically by the Node.js server before it begins servi
 4. Applied migrations are recorded and never re-applied on subsequent starts.
 5. A SQLite immediate write transaction serializes concurrent startup migrations across workers. Each migration batch is atomic; startup fails rather than serving against a partially migrated schema.
 
-The default database path is `./data/topics.db`. Override it with `SQLITE_DATABASE_PATH`. Ensure the directory is writable and persistent in production. The application also runs the same idempotent migration check when opening its database connection, so CLI and server startup share one migration mechanism.\n\nOnline backups are written to `./data/backups` by default; override this with `SQLITE_BACKUP_DIRECTORY`. Each backup is checked for SQLite integrity and migration compatibility before being retained. The database operations screen lists saved backups with timestamps, sizes, and SHA-256 checksums, and supports downloading prior snapshots. Mount this directory on persistent storage separately or alongside the database volume. Backups are not automatically pruned; configure external retention/rotation appropriate to your storage policy.
+The default database path is `./data/topics.db`. Override it with `SQLITE_DATABASE_PATH`. Ensure the directory is writable and persistent in production. The application also runs the same idempotent migration check when opening its database connection, so CLI and server startup share one migration mechanism.
+
+Online backups are written to `./data/backups` by default; override this with `SQLITE_BACKUP_DIRECTORY`. Each backup is checked for SQLite integrity and migration compatibility before being retained. The database operations screen lists saved backups with timestamps, sizes, and SHA-256 checksums, and supports downloading prior snapshots. Mount this directory on persistent storage separately or alongside the database volume. Backups are not automatically pruned; configure external retention/rotation appropriate to your storage policy.
 
 Manual database commands remain available:
 
