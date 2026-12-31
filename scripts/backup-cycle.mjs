@@ -26,6 +26,7 @@ for (const [kind, args] of steps) {
 
 const webhook = process.env.SQLITE_BACKUP_ALERT_WEBHOOK;
 if (failure && webhook) {
+  if (new URL(webhook).protocol !== "https:") throw new Error("SQLITE_BACKUP_ALERT_WEBHOOK must use HTTPS");
   try {
     const response = await fetch(webhook, {
       method: "POST",
