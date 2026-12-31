@@ -1,6 +1,6 @@
 import { unlinkSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { listDatabaseBackups, type DatabaseBackupRecord } from "./backup-history";
+import { listDatabaseBackups } from "./backup-history";
 
 export interface BackupPruneResult {
   retained: string[];
