@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import Database from "better-sqlite3";
 
@@ -40,7 +40,7 @@ try {
   renameSync(temporary, destination);
   writeFileSync(manifestTemporary, JSON.stringify(record, null, 2), { flag: "wx" });
   renameSync(manifestTemporary, join(backupDirectory, `${filename}.json`));
-  appendFileSync(join(backupDirectory, "operations.jsonl"), JSON.stringify({ kind: "backup", status: "success", at: new Date().toISOString(), message: "Scheduled SQLite backup created", details: { sizeBytes: record.sizeBytes } }) + "\\n", { mode: 0o600 });\n  console.log(JSON.stringify(record));
+  console.log(JSON.stringify(record));
 } catch (error) {
   db?.close();
   rmSync(temporary, { force: true });
