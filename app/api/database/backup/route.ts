@@ -9,8 +9,10 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   if (!isMutationAuthorized(request)) return unauthorizedResponse();
+  const startedAt = Date.now();
   try {
     const record = await createStoredDatabaseBackup();
+    recordBackupOperation({ kind: "backup", status: "success", at: new Date().toISOString(), durationMs: Date.now() - startedAt, message: "تم إنشاء نسخة احتياطية والتحقق منها.", details: { sizeBytes: record.sizeBytes } });
     const directory = resolve(process.env.SQLITE_BACKUP_DIRECTORY ?? "./data/backups");
     const backup = readFileSync(join(directory, record.filename));
     return new Response(new Uint8Array(backup), {
@@ -24,6 +26,7 @@ export async function POST(request: Request) {
       },
     });
   } catch {
+    recordBackupOperation({ kind: "backup", status: "failure", at: new Date().toISOString(), durationMs: Date.now() - startedAt, message: "فشل إنشاء النسخة الاحتياطية." });
     return Response.json({ error: { code: "BACKUP_FAILED", message: "Database backup could not be created" } }, { status: 500 });
   }
 }
