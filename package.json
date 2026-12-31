@@ -28,7 +28,9 @@
     "topics:import-legacy": "node scripts/import-legacy-topics.mjs",
     "quran:verify": "node scripts/verify-quran.mjs",
     "topics:quran:import": "node scripts/import-topics-quran.mjs",
-    "db:restore": "node scripts/restore-database.mjs"
+    "db:restore": "node scripts/restore-database.mjs",
+    "db:backup": "node scripts/backup-database.mjs",
+    "db:backup:prune": "node scripts/prune-database-backups.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",
