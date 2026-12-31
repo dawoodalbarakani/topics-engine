@@ -9,16 +9,20 @@ if (!Number.isFinite(retentionDays) || retentionDays < 1) throw new Error("SQLIT
 if (!Number.isInteger(maxBackups) || maxBackups < 1) throw new Error("SQLITE_BACKUP_RETENTION_MAX must be >= 1");
 if (!existsSync(directory)) { console.log("No backup directory; nothing to prune."); process.exit(0); }
 
-const records = readdirSync(directory).filter((name) => /^topics-engine-[\\w.-]+\\.sqlite\\.json$/.test(name)).flatMap((manifestName) => {
-  try {
-    const record = JSON.parse(readFileSync(join(directory, manifestName), "utf8"));
-    const path = join(directory, record.filename);
-    if (manifestName !== `${record.filename}.json` || !/^topics-engine-[\\w.-]+\\.sqlite$/.test(record.filename) || !existsSync(path) || !statSync(path).isFile()) return [];
-    const bytes = readFileSync(path);
-    if (bytes.byteLength !== record.sizeBytes || createHash("sha256").update(bytes).digest("hex") !== record.sha256 || !Number.isFinite(Date.parse(record.createdAt))) return [];
-    return [record];
-  } catch { return []; }
-}).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+const records = readdirSync(directory)
+  .filter((name) => name.startsWith("topics-engine-") && name.endsWith(".sqlite.json"))
+  .flatMap((manifestName) => {
+    try {
+      const record = JSON.parse(readFileSync(join(directory, manifestName), "utf8"));
+      if (manifestName !== `${record.filename}.json` || typeof record.filename !== "string" || !record.filename.startsWith("topics-engine-") || !record.filename.endsWith(".sqlite") || record.filename.includes("/") || record.filename.includes("\\\\")) return [];
+      const path = join(directory, record.filename);
+      if (!existsSync(path) || !statSync(path).isFile()) return [];
+      const bytes = readFileSync(path);
+      if (bytes.byteLength !== record.sizeBytes || createHash("sha256").update(bytes).digest("hex") !== record.sha256 || !Number.isFinite(Date.parse(record.createdAt))) return [];
+      return [record];
+    } catch { return []; }
+  })
+  .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
 const cutoff = Date.now() - retentionDays * 86400000;
 const keep = records.filter((record, index) => index === 0 || (index < maxBackups && Date.parse(record.createdAt) >= cutoff));
