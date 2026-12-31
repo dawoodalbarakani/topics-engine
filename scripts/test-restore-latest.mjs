@@ -16,7 +16,7 @@ try {
       const manifest = JSON.parse(readFileSync(join(directory, name), "utf8"));
       if (name !== manifest.filename + ".json" || typeof manifest.filename !== "string" ||
           !manifest.filename.startsWith("topics-engine-") || !manifest.filename.endsWith(".sqlite") ||
-          manifest.filename.includes("/") || manifest.filename.includes("\\\\")) return [];
+          manifest.filename.includes("/") || manifest.filename.includes("\\")) return [];
       const bytes = readFileSync(join(directory, manifest.filename));
       if (bytes.byteLength !== manifest.sizeBytes || createHash("sha256").update(bytes).digest("hex") !== manifest.sha256) return [];
       return [{ manifest, bytes }];
