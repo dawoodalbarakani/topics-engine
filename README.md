@@ -46,7 +46,10 @@ Manual database commands remain available:
 ```bash
 pnpm db:generate
 pnpm db:migrate
+pnpm db:restore -- /absolute/path/to/backup.sqlite
 ```
+
+**Restore is an offline maintenance operation.** Stop every Next.js/Coolify application worker before running it. The command validates SQLite integrity and exact migration compatibility, creates and verifies a pre-restore backup in the configured backup directory, stages the candidate beside the live database, and swaps it into place. If the swap fails, it attempts to put the previous database back. Do not invoke restore through a public HTTP endpoint.
 
 For production, mount a persistent volume at the database directory; do not store the SQLite file in an ephemeral container filesystem.
 
