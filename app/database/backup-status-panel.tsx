@@ -45,7 +45,15 @@ export function BackupStatusPanel() {
     }
   }
 
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => {
+    fetch("/api/database/backup-status", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("تعذر تحميل مؤشرات النسخ الاحتياطي.");
+        return await response.json() as Status;
+      })
+      .then(setStatus)
+      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "تعذر تحميل الحالة."));
+  }, []);
 
   return (
     <section className="module-section">
