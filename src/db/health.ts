@@ -33,7 +33,7 @@ export function getDatabaseHealth(
     if (!hasMigrationTable) return { ...base, status: "not_ready" };
 
     const appliedNames = new Set(
-      database.prepare("SELECT name FROM schema_migrations").all().map((row) => String(row.name)),
+      (database.prepare("SELECT name FROM schema_migrations").all() as Array<{ name: string }>).map((row) => row.name),
     );
     const applied = appliedNames.size;
     const pending = migrationFiles.filter((file) => !appliedNames.has(file)).length;
