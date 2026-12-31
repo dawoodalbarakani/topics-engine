@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-type VerificationResult = {
+type BackupRecord = { filename: string; createdAt: string; sizeBytes: number; sha256: string; verified: boolean };\n\ntype VerificationResult = {
   valid: boolean;
   integrity: "ok" | "failed";
   migrations: { applied: number; required: number; pending: number; unknown: number };
@@ -13,7 +13,7 @@ export function DatabaseBackupAction() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [file, setFile] = useState<File | null>(null);
-  const [verification, setVerification] = useState<VerificationResult | null>(null);
+  const [verification, setVerification] = useState<VerificationResult | null>(null);\n  const [backups, setBackups] = useState<BackupRecord[]>([]);\n\n  async function refreshHistory() {\n    try {\n      const response = await fetch("/api/database/backups", { cache: "no-store" });\n      if (!response.ok) throw new Error("تعذر تحميل سجل النسخ.");\n      const result = await response.json() as { backups: BackupRecord[] };\n      setBackups(result.backups);\n    } catch (error) {\n      setMessage(error instanceof Error ? error.message : "تعذر تحميل سجل النسخ.");\n    }\n  }\n\n  useEffect(() => { void refreshHistory(); }, []);
 
   async function downloadBackup() {
     setBusy(true);
@@ -33,7 +33,7 @@ export function DatabaseBackupAction() {
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(url);
-      setMessage("تم إنشاء النسخة الاحتياطية وبدء تنزيلها.");
+      setMessage("تم إنشاء النسخة الاحتياطية وحفظها في سجل النسخ وبدء تنزيلها.");\n      await refreshHistory();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "حدث خطأ غير متوقع.");
     } finally {
@@ -71,7 +71,7 @@ export function DatabaseBackupAction() {
         <input aria-label="ملف نسخة SQLite" type="file" accept=".sqlite,.sqlite3,.db,application/vnd.sqlite3,application/octet-stream" disabled={busy} onChange={(event) => { setFile(event.target.files?.[0] ?? null); setVerification(null); }} />
         <button type="button" disabled={busy || !file} onClick={verifyBackup} style={{ padding: "10px 16px", borderRadius: 8, border: "1px solid var(--border)", cursor: busy || !file ? "not-allowed" : "pointer", background: "var(--card)", color: "var(--foreground)" }}>فحص النسخة المختارة</button>
       </div>
-      {verification && (
+      <div style={{ marginTop: 22 }}>\n        <strong>سجل النسخ المحفوظة</strong>\n        {backups.length === 0 ? <p>لا توجد نسخ محفوظة بعد.</p> : (\n          <ul style={{ paddingInlineStart: 22 }}>\n            {backups.map((backup) => (\n              <li key={backup.filename} style={{ marginTop: 10 }}>\n                <a className="workspace-link" href={`/api/database/backups/${encodeURIComponent(backup.filename)}`}>{new Date(backup.createdAt).toLocaleString("ar")} · {(backup.sizeBytes / (1024 * 1024)).toFixed(2)} MB · {backup.verified ? "تم التحقق" : "غير متحقق"}</a>\n                <small style={{ display: "block", overflowWrap: "anywhere" }}>SHA-256: {backup.sha256}</small>\n              </li>\n            ))}\n          </ul>\n        )}\n      </div>\n      {verification && (
         <div role="status" aria-live="polite" style={{ marginTop: 12 }}>
           <strong style={{ color: verification.valid ? "#31b981" : "#e87979" }}>{verification.valid ? "النسخة صالحة" : "فشل التحقق"}</strong>
           <p>{verification.message}</p>
