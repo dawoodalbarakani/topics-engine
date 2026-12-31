@@ -2,6 +2,7 @@ import { statSync } from "node:fs";
 import { resolve } from "node:path";
 import { getDatabaseHealth } from "@/src/db/health";
 import { DatabaseBackupAction } from "./backup-action";
+import { BackupStatusPanel } from "./backup-status-panel";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +53,7 @@ export default function DatabasePage() {
         </div>
       </section>
 
+      <BackupStatusPanel />
       <DatabaseBackupAction />
 
       <section className="quick-note">
