@@ -1,10 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, readdirSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, readdirSync, fsyncSync, mkdtempSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 
 function verify(bytes, migrationsDirectory = resolve(process.cwd(), "drizzle/sqlite")) {
-  const temporary = join(dirname(resolve(process.env.SQLITE_DATABASE_PATH ?? "./data/topics.db")), `.restore-check-${randomUUID()}.sqlite`);
+  const temporaryDirectory = mkdtempSync(join(tmpdir(), "topics-restore-check-"));
+  const temporary = join(temporaryDirectory, "candidate.sqlite");
   writeFileSync(temporary, bytes, { flag: "wx" });
   let db;
   try {
@@ -19,7 +22,7 @@ function verify(bytes, migrationsDirectory = resolve(process.cwd(), "drizzle/sql
     if (pending.length || unknown.length) throw new Error(`Migration mismatch (pending=${pending.length}, unknown=${unknown.length})`);
   } finally {
     db?.close();
-    rmSync(temporary, { force: true });
+    rmSync(temporaryDirectory, { recursive: true, force: true });
   }
 }
 
@@ -81,7 +84,7 @@ export async function restoreFromFile(sourcePath, databasePath = process.env.SQL
   }
 }
 
-const invoked = process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname);
+const invoked = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
 if (invoked) {
   const source = process.argv[2];
   if (!source) {
