@@ -1,5 +1,5 @@
-import { createHash, randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, renameSync, unlinkSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createDatabaseBackup, verifyDatabaseBackup } from "./backup";
 
@@ -26,7 +26,7 @@ export async function createStoredDatabaseBackup(
   mkdirSync(directory, { recursive: true });
   const createdAt = new Date().toISOString();
   const timestamp = createdAt.replace(/[:.]/g, "-");
-  const filename = `topics-engine-${timestamp}-${randomUUID().slice(0, 8)}.sqlite`;
+  const filename = `topics-engine-${timestamp}-${crypto.randomUUID().slice(0, 8)}.sqlite`;
   const destination = join(directory, filename);
   const manifestPath = join(directory, `${filename}.json`);
   const record: DatabaseBackupRecord = {
@@ -38,13 +38,11 @@ export async function createStoredDatabaseBackup(
   };
 
   writeFileSync(destination, backupBytes, { flag: "wx" });
+  const temporaryManifest = join(directory, `.${filename}.${crypto.randomUUID()}.tmp`);
   try {
-    const temporaryManifest = join(directory, `.${filename}.${randomUUID()}.tmp`);
     writeFileSync(temporaryManifest, JSON.stringify(record, null, 2), { flag: "wx" });
-    const { renameSync } = await import("node:fs");
     renameSync(temporaryManifest, manifestPath);
   } catch (error) {
-    const { unlinkSync } = await import("node:fs");
     unlinkSync(destination);
     throw error;
   }
@@ -59,14 +57,18 @@ export function listDatabaseBackups(directory = backupDirectoryPath()): Database
     .flatMap((manifestName) => {
       try {
         const parsed = JSON.parse(readFileSync(join(root, manifestName), "utf8")) as DatabaseBackupRecord;
+        const backupPath = join(root, parsed.filename);
         if (
           parsed.filename !== manifestName.slice(0, -5) ||
           !/^topics-engine-[\w.-]+\.sqlite$/.test(parsed.filename) ||
-          !existsSync(join(root, parsed.filename)) ||
-          !statSync(join(root, parsed.filename)).isFile() ||
+          !existsSync(backupPath) ||
+          !statSync(backupPath).isFile() ||
           !Number.isFinite(parsed.sizeBytes) ||
-          !/^[a-f0-9]{64}$/.test(parsed.sha256)
+          !/^[a-f0-9]{64}$/.test(parsed.sha256) ||
+          !Number.isFinite(Date.parse(parsed.createdAt))
         ) return [];
+        const bytes = readFileSync(backupPath);
+        if (bytes.byteLength !== parsed.sizeBytes || createHash("sha256").update(bytes).digest("hex") !== parsed.sha256) return [];
         return [{ ...parsed, verified: parsed.verified === true }];
       } catch {
         return [];
