@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, unlinkSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const directory = resolve(process.env.SQLITE_BACKUP_DIRECTORY ?? "./data/backups");
@@ -34,4 +34,4 @@ for (const record of records) {
   unlinkSync(join(directory, `${record.filename}.json`));
   deleted.push(record.filename);
 }
-const outcome = { retained: keep.map((record) => record.filename), deleted, ignoredUnverified: true };\nappendFileSync(join(directory, "operations.jsonl"), JSON.stringify({ kind: "prune", status: "success", at: new Date().toISOString(), message: "Backup retention completed", details: { retained: keep.length, deleted: deleted.length } }) + "\\n", { mode: 0o600 });\nconsole.log(JSON.stringify(outcome, null, 2));
+console.log(JSON.stringify({ retained: keep.map((record) => record.filename), deleted, ignoredUnverified: true }, null, 2));
