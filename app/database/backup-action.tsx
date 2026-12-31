@@ -2,9 +2,18 @@
 
 import { useState } from "react";
 
+type VerificationResult = {
+  valid: boolean;
+  integrity: "ok" | "failed";
+  migrations: { applied: number; required: number; pending: number; unknown: number };
+  message: string;
+};
+
 export function DatabaseBackupAction() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [verification, setVerification] = useState<VerificationResult | null>(null);
 
   async function downloadBackup() {
     setBusy(true);
@@ -32,13 +41,43 @@ export function DatabaseBackupAction() {
     }
   }
 
+  async function verifyBackup() {
+    if (!file) return;
+    setBusy(true);
+    setVerification(null);
+    setMessage("");
+    try {
+      const form = new FormData();
+      form.set("file", file);
+      const response = await fetch("/api/database/verify-backup", { method: "POST", body: form });
+      const result = await response.json() as VerificationResult | { error: string };
+      if ("error" in result) throw new Error(result.error);
+      setVerification(result);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "تعذر فحص النسخة.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <section className="quick-note" style={{ display: "block" }}>
-      <strong>إنشاء نسخة احتياطية الآن</strong>
-      <p>تنزيل نسخة SQLite متسقة باستخدام آلية النسخ الاحتياطي المدمجة في SQLite.</p>
+      <strong>النسخ الاحتياطي والتحقق</strong>
+      <p>تنزيل نسخة SQLite متسقة، أو فحص نسخة موجودة قبل استخدامها. الحد الأقصى لملف الفحص 100 ميجابايت.</p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 12 }}>
-        <button type="button" disabled={busy} onClick={downloadBackup} style={{ padding: "10px 16px", borderRadius: 8, border: 0, cursor: busy ? "wait" : "pointer", background: "var(--primary)", color: "white" }}>{busy ? "جارٍ إنشاء النسخة…" : "تنزيل نسخة SQLite"}</button>
+        <button type="button" disabled={busy} onClick={downloadBackup} style={{ padding: "10px 16px", borderRadius: 8, border: 0, cursor: busy ? "wait" : "pointer", background: "var(--primary)", color: "white" }}>{busy ? "جارٍ التنفيذ…" : "تنزيل نسخة SQLite"}</button>
       </div>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 18 }}>
+        <input aria-label="ملف نسخة SQLite" type="file" accept=".sqlite,.sqlite3,.db,application/vnd.sqlite3,application/octet-stream" disabled={busy} onChange={(event) => { setFile(event.target.files?.[0] ?? null); setVerification(null); }} />
+        <button type="button" disabled={busy || !file} onClick={verifyBackup} style={{ padding: "10px 16px", borderRadius: 8, border: "1px solid var(--border)", cursor: busy || !file ? "not-allowed" : "pointer", background: "var(--card)", color: "var(--foreground)" }}>فحص النسخة المختارة</button>
+      </div>
+      {verification && (
+        <div role="status" aria-live="polite" style={{ marginTop: 12 }}>
+          <strong style={{ color: verification.valid ? "#31b981" : "#e87979" }}>{verification.valid ? "النسخة صالحة" : "فشل التحقق"}</strong>
+          <p>{verification.message}</p>
+          <p>سلامة SQLite: {verification.integrity === "ok" ? "سليم" : "فشل"} · الترحيلات: {verification.migrations.applied} / {verification.migrations.required} · المعلّق: {verification.migrations.pending} · غير المعروف: {verification.migrations.unknown}</p>
+        </div>
+      )}
       {message && <p role="status" aria-live="polite">{message}</p>}
     </section>
   );
