@@ -7,6 +7,8 @@ type Status = {
   totalBytes: number;
   latestAgeMs: number | null;
   invalidOrOrphan: number;
+  storage: { totalBytes: number; freeBytes: number; usedBytes: number; usedPercent: number } | null;
+  alerts: string[];
   retention: { days: number; maxBackups: number };
   lastOperation: { kind: string; status: string; at: string; message: string } | null;
   operations: Array<{ kind: string; status: string; at: string; durationMs?: number; message: string }>;
@@ -63,6 +65,15 @@ export function BackupStatusPanel() {
       </div>
       {error && <p role="alert">{error}</p>}
       {status && <>
+        {status.alerts.length > 0 && <div role="alert" className="workspace-card" style={{ marginBottom: 14, borderColor: "#d97757" }}>
+          <strong>تنبيهات تشغيلية</strong>
+          <p>{status.alerts.map((alert) => ({
+            backup_stale_or_missing: "النسخة الاحتياطية مفقودة أو قديمة.",
+            invalid_or_orphan_backups: "توجد ملفات نسخ غير معتمدة أو يتيمة.",
+            backup_volume_space_critical: "مساحة وحدة تخزين النسخ قاربت الامتلاء.",
+            last_backup_operation_failed: "آخر عملية نسخ أو تحقق فشلت.",
+          }[alert] ?? alert)).join(" ")}</p>
+        </div>}
         <div className="stats-grid">
           <article className="stat-card"><div className="stat-top"><span>نسخ صالحة</span><span className="stat-icon">▣</span></div><strong>{status.backupCount.toLocaleString("ar")}</strong><small>ضمن سجل النسخ</small></article>
           <article className="stat-card"><div className="stat-top"><span>إجمالي الحجم</span><span className="stat-icon">▧</span></div><strong>{bytes(status.totalBytes)}</strong><small>حجم النسخ المحفوظة</small></article>
@@ -70,6 +81,9 @@ export function BackupStatusPanel() {
           <article className="stat-card"><div className="stat-top"><span>ملفات غير معتمدة</span><span className="stat-icon">!</span></div><strong>{status.invalidOrOrphan.toLocaleString("ar")}</strong><small>يتطلب فحصًا يدويًا</small></article>
         </div>
         <div className="workspace-card" style={{ marginTop: 16 }}>
+          <h3>سعة وحدة التخزين</h3>
+          {status.storage ? <p>المستخدم {bytes(status.storage.usedBytes)} من {bytes(status.storage.totalBytes)} ({status.storage.usedPercent}%) — المتاح {bytes(status.storage.freeBytes)}</p> : <p>إحصاءات نظام الملفات غير متاحة لهذا المسار.</p>}
+
           <h3>سياسة الاحتفاظ</h3>
           <p>{status.retention.days} يومًا بحد أقصى {status.retention.maxBackups} نسخة. أحدث نسخة صالحة لا تُحذف تلقائيًا.</p>
           <h3>سجل العمليات الأخير</h3>
