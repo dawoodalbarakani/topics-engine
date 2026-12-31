@@ -26,7 +26,7 @@ export async function createStoredDatabaseBackup(
   mkdirSync(directory, { recursive: true });
   const createdAt = new Date().toISOString();
   const timestamp = createdAt.replace(/[:.]/g, "-");
-  const filename = `topics-engine-${timestamp}-${crypto.randomUUID().slice(0, 8)}.sqlite`;
+  const filename = `topics-engine-${timestamp}-${randomUUID().slice(0, 8)}.sqlite`;
   const destination = join(directory, filename);
   const manifestPath = join(directory, `${filename}.json`);
   const record: DatabaseBackupRecord = {
