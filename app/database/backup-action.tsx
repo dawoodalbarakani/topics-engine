@@ -35,7 +35,15 @@ export function DatabaseBackupAction() {
     }
   }
 
-  useEffect(() => {\n    fetch("/api/database/backups", { cache: "no-store" })\n      .then(async (response) => {\n        if (!response.ok) throw new Error("تعذر تحميل سجل النسخ.");\n        return await response.json() as { backups: BackupRecord[] };\n      })\n      .then((result) => setBackups(result.backups))\n      .catch((error: unknown) => setMessage(error instanceof Error ? error.message : "تعذر تحميل سجل النسخ."));\n  }, []);
+  useEffect(() => {
+    fetch("/api/database/backups", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("تعذر تحميل سجل النسخ.");
+        return await response.json() as { backups: BackupRecord[] };
+      })
+      .then((result) => setBackups(result.backups))
+      .catch((error: unknown) => setMessage(error instanceof Error ? error.message : "تعذر تحميل سجل النسخ."));
+  }, []);
 
   async function downloadBackup() {
     setBusy(true);
