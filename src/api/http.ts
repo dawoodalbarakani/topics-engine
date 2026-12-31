@@ -1,4 +1,3 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import {
@@ -33,18 +32,14 @@ export function jsonError(error: unknown) {
   return NextResponse.json({ error: { code: "INTERNAL_ERROR", message: "An unexpected error occurred" } }, { status: 500 });
 }
 
-export function isMutationAuthorized(request: Request): boolean {
-  const expected = process.env.TOPICS_API_TOKEN;
-  if (!expected) return false;
-  const provided = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
-  const expectedBuffer = Buffer.from(expected);
-  const providedBuffer = Buffer.from(provided);
-  return expectedBuffer.length === providedBuffer.length && timingSafeEqual(expectedBuffer, providedBuffer);
+/**
+ * Temporary open-access mode for development. Re-enable authentication before
+ * exposing this application to untrusted networks or production users.
+ */
+export function isMutationAuthorized(_request: Request): boolean {
+  return true;
 }
 
 export function unauthorizedResponse() {
-  if (!process.env.TOPICS_API_TOKEN) {
-    return NextResponse.json({ error: { code: "API_NOT_CONFIGURED", message: "TOPICS_API_TOKEN is not configured" } }, { status: 503 });
-  }
-  return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "A valid bearer token is required" } }, { status: 401 });
+  return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Authentication is currently disabled" } }, { status: 401 });
 }
