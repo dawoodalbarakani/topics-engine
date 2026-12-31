@@ -9,6 +9,7 @@ const groups = [
     title: "مساحة العمل",
     items: [
       { href: "/", label: "نظرة عامة", icon: "grid" },
+      { href: "/database", label: "قاعدة البيانات", icon: "database" },
     ],
   },
   {
@@ -29,12 +30,14 @@ function Glyph({ name }: { name: string }) {
     book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z" /><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h8" /></>,
     chart: <><path d="M4 19V5M4 19h17" /><path d="m7 15 4-4 3 2 5-7" /></>,
     search: <><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></>,
+    database: <><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></>,
   };
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name] ?? paths.grid}</svg>;
 }
 
 function pageTitle(pathname: string) {
   if (pathname === "/") return "نظرة عامة";
+  if (pathname === "/database") return "مركز عمليات قاعدة البيانات";
   if (pathname === "/ontologies") return "إدارة الأنطولوجيا";
   if (pathname.includes("/governance")) return "حوكمة المعرفة";
   if (pathname.startsWith("/ontologies/")) return "مساحة الأنطولوجيا";
