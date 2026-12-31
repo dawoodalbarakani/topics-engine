@@ -35,7 +35,7 @@ export function DatabaseBackupAction() {
     }
   }
 
-  useEffect(() => { void refreshHistory(); }, []);
+  useEffect(() => {\n    fetch("/api/database/backups", { cache: "no-store" })\n      .then(async (response) => {\n        if (!response.ok) throw new Error("تعذر تحميل سجل النسخ.");\n        return await response.json() as { backups: BackupRecord[] };\n      })\n      .then((result) => setBackups(result.backups))\n      .catch((error: unknown) => setMessage(error instanceof Error ? error.message : "تعذر تحميل سجل النسخ."));\n  }, []);
 
   async function downloadBackup() {
     setBusy(true);
